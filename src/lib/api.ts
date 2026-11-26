@@ -157,3 +157,18 @@ export async function getScanUsage(userId: string, utcDate: string): Promise<num
   if (error) throw error
   return data?.count ?? 0
 }
+
+// ------------------------------------------------------------------ upload-at-capture
+/** Storage only — no meal row yet. Called right after capture; Save later just references the path. */
+export async function uploadPhotoObject(userId: string, mealId: string, blob: Blob): Promise<string> {
+  const path = photoPath(userId, mealId)
+  const { error } = await supabase.storage
+    .from('meal-photos')
+    .upload(path, blob, { contentType: 'image/jpeg', upsert: true })
+  if (error) throw error
+  return path
+}
+
+export async function removePhotoObject(path: string): Promise<void> {
+  await supabase.storage.from('meal-photos').remove([path]) // best-effort; nightly sweep catches leftovers
+}

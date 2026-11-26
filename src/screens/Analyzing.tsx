@@ -1,4 +1,5 @@
 import { Navigate, useNavigate } from 'react-router-dom'
+import { useSession } from '../hooks/data'
 import type { ScanError } from '../lib/api'
 import { useScanStore } from '../stores/scanStore'
 
@@ -16,18 +17,18 @@ const MESSAGES: Record<ScanError['code'], string> = {
 
 export function Analyzing() {
   const navigate = useNavigate()
-  const { blob, thumbUrl, status, error, startScan, cancel, startManual, reset } = useScanStore()
+  const { blob, thumbUrl, status, error, startScan, startManual, discard } = useScanStore()
+  const userId = useSession().data?.userId
 
   if (!blob) return <Navigate to="/photo" replace />
   if (status === 'done') return <Navigate to="/result" replace />
 
   const leave = () => {
-    cancel()
-    reset()
+    void discard() // aborts the scan and deletes the uploaded photo
     navigate('/photo', { replace: true })
   }
   const manual = () => {
-    startManual()
+    if (userId) startManual(userId)
     navigate('/result', { replace: true })
   }
 

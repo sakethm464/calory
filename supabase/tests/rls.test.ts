@@ -121,4 +121,14 @@ describe.skipIf(!enabled)('row-level security', () => {
     }
     expect(results).toEqual([1, 2, null])
   })
+
+  it('orphan_photos is service-role only and ignores photos that belong to a meal', async () => {
+    const asUser = await a.client.rpc('orphan_photos', { p_older_than: '0 seconds' })
+    expect(asUser.error).not.toBeNull()
+
+    // A's photo from the earlier test is referenced once the meal points at it.
+    await a.client.from('meals').update({ photo_path: `${a.id}/${mealId}.jpg` }).eq('id', mealId)
+    const { data } = await admin.rpc('orphan_photos', { p_older_than: '0 seconds' })
+    expect((data ?? []).map((r: { name: string }) => r.name)).not.toContain(`${a.id}/${mealId}.jpg`)
+  })
 })

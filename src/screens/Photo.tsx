@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useSession } from '../hooks/data'
 import { guideCropInVideo, preprocess, preprocessFile } from '../lib/image/preprocess'
-import { useScanStore } from '../stores/scanStore'
+import { DRAFT_MAX_AGE_MS, useScanStore } from '../stores/scanStore'
 
 type CamState = 'starting' | 'live' | 'denied'
 
@@ -22,6 +23,21 @@ export function Photo() {
   const setPhoto = useScanStore((s) => s.setPhoto)
   const startScan = useScanStore((s) => s.startScan)
   const startManual = useScanStore((s) => s.startManual)
+  const discard = useScanStore((s) => s.discard)
+  const draft = useScanStore((s) => s.draft)
+  const storedMealId = useScanStore((s) => s.mealId)
+  const storedUserId = useScanStore((s) => s.userId)
+  const startedAt = useScanStore((s) => s.startedAt)
+  const inMemoryBlob = useScanStore((s) => s.blob)
+  const userId = useSession().data?.userId
+
+  // Housekeeping for an unsaved meal left over from earlier: drop it if it belongs to another user,
+  // is stale, or never got as far as a draft (nothing to resume).
+  useEffect(() => {
+    if (!storedMealId || !userId || inMemoryBlob) return
+    const stale = startedAt !== null && Date.now() - startedAt > DRAFT_MAX_AGE_MS
+    if (storedUserId !== userId || stale || !draft) void discard()
+  }, [storedMealId, storedUserId, startedAt, inMemoryBlob, userId, draft, discard])
 
   // Live camera. Permission is requested on first entry here (Q20); denial → file-input fallback.
   useEffect(() => {
@@ -57,7 +73,8 @@ export function Photo() {
       setBusy(true)
       setError(null)
       try {
-        setPhoto(await make())
+        if (!userId) throw new Error('no session')
+        setPhoto(await make(), userId)
         void startScan()
         navigate('/analyzing')
       } catch {
@@ -66,7 +83,7 @@ export function Photo() {
         setBusy(false)
       }
     },
-    [navigate, setPhoto, startScan],
+    [navigate, setPhoto, startScan, userId],
   )
 
   const capture = () => {
@@ -103,7 +120,8 @@ export function Photo() {
   }
 
   const manual = () => {
-    startManual()
+    if (!userId) return
+    startManual(userId)
     navigate('/result')
   }
 
@@ -157,6 +175,16 @@ export function Photo() {
           </>
         )}
       </div>
+
+      {draft && (
+        <div className="flex items-center justify-between gap-3 bg-warm/10 px-4 py-2.5 text-xs text-warm">
+          <span className="truncate">Unsaved meal{draft.label ? `: ${draft.label}` : ''}</span>
+          <span className="flex shrink-0 gap-3 font-semibold">
+            <button onClick={() => navigate('/result')}>Resume</button>
+            <button onClick={() => void discard()}>Discard</button>
+          </span>
+        </div>
+      )}
 
       {error && <p className="bg-red/10 px-4 py-2 text-center text-xs text-red">{error}</p>}
 

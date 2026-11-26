@@ -1,5 +1,5 @@
-// Nightly cleanup: delete photos older than each user's retention (default 7 days) and clear
-// meals.photo_path. Idempotent — a failed night is caught by the next run.
+// Nightly cleanup: (1) delete photos older than each user's retention (default 7 days) and clear
+// meals.photo_path; (2) delete orphaned uploads (no meal row after 3 days). Idempotent — a failed night is caught by the next run.
 // Invoke on a schedule with the service-role key (see README → Scheduling prune-photos).
 import { createClient } from '@supabase/supabase-js'
 
@@ -58,5 +58,14 @@ Deno.serve(async (req) => {
     if (expired.length < rows.length) break
   }
 
-  return new Response(JSON.stringify({ pruned }), { headers: { 'content-type': 'application/json' } })
+  // Orphans: uploaded at capture but never attached to a meal (grace period covers in-progress drafts).
+  let orphans = 0
+  const { data: orphanRows } = await admin.rpc('orphan_photos', { p_older_than: '3 days' })
+  const names = (orphanRows ?? []).map((r: { name: string }) => r.name)
+  if (names.length > 0) {
+    const { error: orphanError } = await admin.storage.from('meal-photos').remove(names)
+    if (!orphanError) orphans = names.length
+  }
+
+  return new Response(JSON.stringify({ pruned, orphans }), { headers: { 'content-type': 'application/json' } })
 })

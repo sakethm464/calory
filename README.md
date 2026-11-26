@@ -38,7 +38,7 @@ Anonymous sign-ins must be enabled (`supabase/config.toml` does this locally; en
 
 ### Scheduling prune-photos
 
-Call the function nightly with the service-role key (it rejects anything else). With `pg_cron` + `pg_net`:
+Call the function nightly with the service-role key (it rejects anything else). It deletes expired photos and also orphaned uploads (photos uploaded at capture that never got saved as a meal, after 3 days). With `pg_cron` + `pg_net`:
 
 ```sql
 select cron.schedule('prune-photos', '0 3 * * *', $$

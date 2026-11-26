@@ -288,7 +288,7 @@ Q9 settings columns · Q10 `{user_id}/{meal_id}.jpg` storage path · Q11 `update
 8. Scan animation: the design's static scan line sweeps up and down.
 
 ### Known gaps / things I'd do next
-- **Q17:** the photo blob is memory-only, so "Retry upload" works only until the app is reloaded; nothing survives a refresh mid-scan. IndexedDB persistence is not built.
+- **Q17 resolved (upload at capture):** the photo uploads to Storage right after capture (`{user_id}/{meal_id}.jpg`), in parallel with the scan. Save only references the path. The unsaved draft + path persist in localStorage, so a reload shows a Resume/Discard banner on Photo (auto-discarded after 48 h, or if the user changed). Discard/cancel/retake delete the uploaded file; abandoned uploads are swept nightly after 3 days (`orphan_photos`, migration `20260126…`). If the upload fails twice, the meal is saved without a photo and Detail offers "Retry upload" (in-memory blob only). **Untested against a real Supabase.**
 - **Q13:** anonymous-user farming can bypass the 50/day cap; no captcha or IP limit.
 - **Q47:** email confirmation is **off** in `config.toml` for v1 convenience — turn it on and add redirect/email templates before launch. Password reset is not built.
 - **Q46:** signing into an existing account from a guest session discards guest data (warned in the UI).
