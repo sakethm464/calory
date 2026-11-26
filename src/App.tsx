@@ -1,6 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { InstalledOnly } from './components/InstalledOnly'
+import { SessionGate } from './components/SessionGate'
+import { queryClient } from './lib/queryClient'
 import { TabLayout } from './components/TabLayout'
 import { Analyzing } from './screens/Analyzing'
 import { Detail } from './screens/Detail'
@@ -10,8 +12,6 @@ import { Photo } from './screens/Photo'
 import { Result } from './screens/Result'
 import { Settings } from './screens/Settings'
 import { useUiStore } from './stores/uiStore'
-
-const queryClient = new QueryClient()
 
 function AppRoutes() {
   const onboardingComplete = useUiStore((s) => s.onboardingComplete)
@@ -47,9 +47,11 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <InstalledOnly>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
+        <SessionGate>
+          <BrowserRouter>
+            <AppRoutes />
+          </BrowserRouter>
+        </SessionGate>
       </InstalledOnly>
     </QueryClientProvider>
   )
