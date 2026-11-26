@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calory — App Screens</title>
+<style>
+  :root {
+    --bg: #130720;
+    --bg-2: #1C0D2B;
+    --surface: #251336;
+    --surface-2: #2E1942;
+    --surface-3: #3A2152;
+    --border: #3A2152;
+    --border-soft: rgba(255,255,255,0.06);
+    --text: #FFFFFF;
+    --text-dim: #C9B6DC;
+    --text-mute: #8E7AA2;
+    --pink: #EC4899;
+    --pink-2: #F43F5E;
+    --pink-grad: linear-gradient(135deg, #EC4899 0%, #F43F5E 100%);
+    --warm: #FBBF24;
+    --warm-2: #F59E0B;
+    --calorie-grad: linear-gradient(135deg, #FBBF24 0%, #F97316 100%);
+    --green: #34D399;
+    --red: #F87171;
+    --radius: 22px;
+    --radius-sm: 14px;
+    --shadow: 0 20px 60px -20px rgba(236, 72, 153, 0.25), 0 10px 30px -10px rgba(0,0,0,0.5);
+    --headline: ui-rounded, "SF Pro Rounded", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background:
+      radial-gradient(ellipse 1200px 600px at 20% -10%, rgba(236,72,153,0.18), transparent 60%),
+      radial-gradient(ellipse 900px 500px at 90% 20%, rgba(244,63,94,0.12), transparent 60%),
+      radial-gradient(ellipse 1000px 700px at 50% 100%, rgba(139,92,246,0.10), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  .page { max-width: 1440px; margin: 0 auto; padding: 64px 48px 120px; }
+  .brand { display: flex; align-items: baseline; gap: 10px; font-family: var(--headline); font-weight: 700; letter-spacing: -0.02em; }
+  .brand .cal { color: var(--pink); font-size: 44px; }
+  .brand .ory { color: #fff; font-size: 44px; }
+  .brand .tag { color: var(--text-mute); font-size: 14px; margin-left: 12px; font-family: var(--body); font-weight: 500; }
+  .hero { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 56px; padding-bottom: 28px; border-bottom: 1px solid var(--border-soft); }
+  .hero-meta { text-align: right; color: var(--text-mute); font-size: 13px; line-height: 1.6; }
+  .section-title { font-family: var(--headline); font-weight: 700; font-size: 32px; letter-spacing: -0.02em; margin: 0 0 8px; }
+  .section-sub { color: var(--text-dim); font-size: 15px; margin: 0 0 40px; max-width: 640px; line-height: 1.6; }
+  .section { margin-bottom: 88px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, 320px); gap: 56px 40px; justify-content: center; }
+  .phone-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .phone-label { font-family: var(--headline); font-weight: 600; font-size: 15px; color: var(--text); }
+  .phone-label span { color: var(--text-mute); font-weight: 500; font-size: 13px; margin-left: 8px; }
+  .phone { width: 320px; height: 680px; background: var(--bg-2); border-radius: 44px; padding: 10px; box-shadow: var(--shadow), 0 0 0 1px rgba(255,255,255,0.05); position: relative; overflow: hidden; }
+  .phone::before { content: ''; position: absolute; top: 18px; left: 50%; transform: translateX(-50%); width: 100px; height: 28px; background: #000; border-radius: 16px; z-index: 50; }
+  .screen { width: 100%; height: 100%; background: var(--bg); border-radius: 36px; overflow: hidden; position: relative; display: flex; flex-direction: column; font-size: 13px; }
+  .status-bar { height: 52px; display: flex; justify-content: space-between; align-items: center; padding: 0 28px; font-family: var(--headline); font-weight: 600; font-size: 13px; color: #fff; flex-shrink: 0; }
+  .status-bar .right { display: flex; gap: 6px; align-items: center; }
+  .status-icon.batt { width: 22px; height: 11px; border: 1.2px solid #fff; border-radius: 3px; padding: 1px; opacity: 0.9; display: flex; align-items: center; }
+  .status-icon.batt::after { content: ''; display: block; height: 100%; width: 80%; background: #fff; border-radius: 1px; }
+  .status-icon.wifi { width: 14px; height: 10px; background: #fff; opacity: 0.9; clip-path: polygon(0 100%, 50% 0, 100% 100%); }
+  .content { flex: 1; overflow: hidden; padding: 0 22px; display: flex; flex-direction: column; min-height: 0; }
+  .tabbar { height: 78px; background: rgba(28, 13, 43, 0.85); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-around; align-items: flex-start; padding: 12px 20px 0; flex-shrink: 0; }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-mute); font-size: 10px; font-weight: 600; font-family: var(--headline); }
+  .tab .icon { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; }
+  .tab.active { color: var(--pink); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 20px; border-radius: 14px; font-family: var(--headline); font-weight: 600; font-size: 15px; border: none; cursor: pointer; }
+  .btn-primary { background: var(--pink-grad); color: #fff; box-shadow: 0 8px 24px -8px rgba(236, 72, 153, 0.6); }
+  .btn-ghost { background: transparent; color: var(--text-dim); }
+  .btn-outline { background: rgba(255,255,255,0.04); color: #fff; border: 1px solid rgba(255,255,255,0.1); }
+  .btn-danger-outline { background: transparent; color: var(--red); border: 1px solid rgba(248,113,113,0.3); }
+  .btn-full { width: 100%; }
+
+  /* Onboarding */
+  .onb-content { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 20px 10px 40px; }
+  .onb-skip { text-align: right; color: var(--text-mute); font-size: 14px; font-weight: 600; font-family: var(--headline); }
+  .onb-visual { display: flex; flex-direction: column; align-items: center; gap: 28px; text-align: center; }
+  .onb-icon { width: 140px; height: 140px; border-radius: 40px; background: linear-gradient(135deg, rgba(236,72,153,0.25), rgba(244,63,94,0.15)); border: 1px solid rgba(236,72,153,0.3); display: flex; align-items: center; justify-content: center; position: relative; }
+  .onb-icon .inner { width: 86px; height: 86px; border-radius: 24px; background: var(--pink-grad); display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px -8px rgba(236,72,153,0.5); }
+  .onb-title { font-family: var(--headline); font-weight: 700; font-size: 26px; letter-spacing: -0.02em; margin: 0; line-height: 1.15; }
+  .onb-desc { color: var(--text-dim); font-size: 14px; line-height: 1.55; margin: 0 20px; }
+  .onb-dots { display: flex; gap: 8px; justify-content: center; }
+  .onb-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.2); }
+  .onb-dot.active { background: var(--pink); width: 22px; border-radius: 4px; }
+  .onb-ctas { display: flex; flex-direction: column; gap: 12px; padding: 0 10px; }
+
+  /* Photo */
+  .camera-screen { background: #0a0410; color: #fff; }
+  .camera-top { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; color: #fff; font-family: var(--headline); font-weight: 600; }
+  .camera-view { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, rgba(252,165,165,0.12), transparent 60%), linear-gradient(135deg, #2a0a1a 0%, #140420 60%, #0a0410 100%); }
+  .frame-guide { width: 240px; height: 240px; border-radius: 18px; border: 2px dashed rgba(255,255,255,0.4); position: relative; }
+  .frame-guide::before, .frame-guide::after { content: ''; position: absolute; width: 22px; height: 22px; border: 3px solid var(--pink); }
+  .frame-guide::before { top: -2px; left: -2px; border-right: none; border-bottom: none; border-top-left-radius: 6px; }
+  .frame-guide::after { bottom: -2px; right: -2px; border-left: none; border-top: none; border-bottom-right-radius: 6px; }
+  .frame-corner-tr { position: absolute; top: -2px; right: -2px; width: 22px; height: 22px; border: 3px solid var(--pink); border-left: none; border-bottom: none; border-top-right-radius: 6px; }
+  .frame-corner-bl { position: absolute; bottom: -2px; left: -2px; width: 22px; height: 22px; border: 3px solid var(--pink); border-right: none; border-top: none; border-bottom-left-radius: 6px; }
+  .camera-hint { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.55); backdrop-filter: blur(8px); padding: 8px 14px; border-radius: 100px; font-size: 12px; color: #fff; font-weight: 500; }
+  .camera-controls { padding: 20px 0; display: flex; justify-content: space-around; align-items: center; }
+  .ctrl-side { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; color: #fff; }
+  .shutter { width: 68px; height: 68px; border-radius: 50%; background: #fff; padding: 4px; display: flex; box-shadow: 0 0 0 4px rgba(255,255,255,0.15), 0 0 0 2px rgba(255,255,255,0.4) inset; }
+  .shutter .core { flex: 1; border-radius: 50%; background: var(--pink-grad); }
+
+  /* Analyzing */
+  .analyze-content { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 20px; }
+  .analyze-thumb { width: 180px; height: 180px; border-radius: 24px; overflow: hidden; background: radial-gradient(circle at 30% 30%, #FBBF24 0%, transparent 35%), radial-gradient(circle at 70% 60%, #F97316 0%, transparent 40%), radial-gradient(circle at 50% 80%, #84CC16 0%, transparent 30%), linear-gradient(135deg, #a8552c 0%, #6b3420 100%); position: relative; box-shadow: 0 20px 50px -15px rgba(0,0,0,0.6); }
+  .analyze-scanning { position: absolute; left: 0; right: 0; height: 4px; background: var(--pink); box-shadow: 0 0 20px var(--pink), 0 0 40px var(--pink); top: 40%; }
+  .analyze-text { text-align: center; }
+  .analyze-text h2 { font-family: var(--headline); font-weight: 700; font-size: 22px; letter-spacing: -0.02em; margin: 0 0 8px; }
+  .analyze-text p { color: var(--text-dim); margin: 0; font-size: 13px; }
+  .analyze-dots { display: flex; gap: 6px; justify-content: center; margin-top: 6px; }
+  .analyze-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--pink); opacity: 0.4; }
+  .analyze-dots span:nth-child(1) { opacity: 1; }
+  .analyze-dots span:nth-child(2) { opacity: 0.7; }
+
+  /* Result */
+  .result-top { padding: 12px 0 16px; display: flex; justify-content: space-between; align-items: center; }
+  .result-top .cancel { color: var(--text-dim); font-size: 14px; font-family: var(--headline); font-weight: 500; }
+  .result-top .title { font-family: var(--headline); font-weight: 700; font-size: 16px; }
+  .result-scroll { flex: 1; overflow: auto; }
+  .result-hero { display: flex; gap: 14px; align-items: center; margin-bottom: 18px; }
+  .result-thumb { width: 76px; height: 76px; border-radius: 16px; flex-shrink: 0; background: radial-gradient(circle at 30% 30%, #FBBF24 0%, transparent 35%), radial-gradient(circle at 70% 60%, #F97316 0%, transparent 40%), linear-gradient(135deg, #a8552c 0%, #6b3420 100%); }
+  .result-kcal { font-family: var(--headline); font-weight: 800; font-size: 40px; letter-spacing: -0.03em; line-height: 1; background: var(--calorie-grad); -webkit-background-clip: text; background-clip: text; color: transparent; display: flex; align-items: baseline; gap: 6px; }
+  .result-kcal .unit { font-size: 14px; color: var(--text-dim); font-weight: 500; -webkit-text-fill-color: var(--text-dim); }
+  .confidence-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .stars { display: flex; gap: 2px; }
+  .stars svg { width: 12px; height: 12px; }
+  .conf-text { color: var(--text-mute); font-size: 11px; font-weight: 500; }
+  .field-label { font-family: var(--headline); font-weight: 600; font-size: 11px; color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; display: block; }
+  .field { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 14px; color: #fff; width: 100%; }
+  .field-group { margin-bottom: 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 7px 12px; border-radius: 100px; font-size: 12px; font-weight: 500; background: rgba(236,72,153,0.12); color: var(--pink); border: 1px solid rgba(236,72,153,0.2); display: inline-flex; align-items: center; gap: 4px; }
+  .chip.add { background: transparent; color: var(--text-mute); border: 1px dashed rgba(255,255,255,0.15); }
+
+  /* History */
+  .history-header { padding: 14px 0 12px; }
+  .history-title { font-family: var(--headline); font-weight: 700; font-size: 26px; letter-spacing: -0.02em; margin: 0 0 14px; }
+  .search-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; color: var(--text-mute); font-size: 14px; }
+  .filter-chips { display: flex; gap: 6px; overflow-x: auto; padding: 12px 0 14px; margin: 0 -22px; padding-left: 22px; padding-right: 22px; }
+  .filter-chip { padding: 7px 14px; border-radius: 100px; font-size: 12px; font-weight: 600; font-family: var(--headline); background: var(--surface); color: var(--text-dim); border: 1px solid var(--border); white-space: nowrap; flex-shrink: 0; }
+  .filter-chip.active { background: var(--pink); color: #fff; border-color: transparent; }
+  .day-header { font-family: var(--headline); font-weight: 600; font-size: 11px; color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.1em; padding: 14px 0 8px; position: sticky; top: 0; background: var(--bg); }
+  .meal-row { padding: 14px 0; border-bottom: 1px solid var(--border-soft); display: flex; justify-content: space-between; align-items: center; }
+  .meal-row:last-child { border-bottom: none; }
+  .meal-row .label { font-family: var(--headline); font-weight: 600; font-size: 14px; color: #fff; margin-bottom: 2px; }
+  .meal-row .time { color: var(--text-mute); font-size: 11px; }
+  .meal-row .kcal { font-family: var(--headline); font-weight: 700; font-size: 16px; color: var(--warm); }
+  .meal-row .kcal span { font-size: 10px; color: var(--text-mute); font-weight: 500; margin-left: 2px; }
+  .history-scroll { flex: 1; overflow: auto; padding-bottom: 10px; }
+
+  /* Detail */
+  .detail-header { padding: 14px 0 10px; display: flex; justify-content: space-between; align-items: center; }
+  .back-btn, .more-btn { width: 36px; height: 36px; border-radius: 10px; background: var(--surface); display: flex; align-items: center; justify-content: center; color: #fff; }
+  .detail-scroll { flex: 1; overflow: auto; }
+  .detail-photo { width: 100%; aspect-ratio: 1; border-radius: 20px; background: radial-gradient(circle at 30% 30%, #FBBF24 0%, transparent 40%), radial-gradient(circle at 70% 60%, #F97316 0%, transparent 45%), radial-gradient(circle at 50% 80%, #84CC16 0%, transparent 35%), linear-gradient(135deg, #a8552c 0%, #6b3420 100%); margin: 4px 0 20px; }
+  .detail-label { font-family: var(--headline); font-weight: 700; font-size: 22px; letter-spacing: -0.02em; margin: 0 0 4px; }
+  .detail-time { color: var(--text-mute); font-size: 12px; margin: 0 0 14px; }
+  .detail-kcal { font-family: var(--headline); font-weight: 800; font-size: 44px; letter-spacing: -0.03em; line-height: 1; background: var(--calorie-grad); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 4px; display: flex; align-items: baseline; gap: 6px; }
+  .detail-kcal .unit { font-size: 15px; color: var(--text-dim); -webkit-text-fill-color: var(--text-dim); font-weight: 500; }
+  .macro-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0; }
+  .macro { background: var(--surface); border-radius: 12px; padding: 12px; text-align: center; }
+  .macro .name { font-size: 10px; color: var(--text-mute); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+  .macro .val { font-family: var(--headline); font-weight: 700; font-size: 16px; margin-top: 4px; color: #fff; }
+  .macro .val span { font-size: 10px; font-weight: 500; color: var(--text-mute); }
+  .detail-section-title { font-family: var(--headline); font-weight: 600; font-size: 12px; color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.08em; margin: 20px 0 10px; }
+  .ingredient-list { display: flex; flex-direction: column; gap: 2px; }
+  .ingredient { padding: 11px 0; border-bottom: 1px solid var(--border-soft); display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  .ingredient .name { color: #fff; }
+  .ingredient .name span { color: var(--text-mute); margin-left: 6px; font-size: 11px; }
+  .ingredient .k { color: var(--warm); font-family: var(--headline); font-weight: 600; font-size: 12px; }
+
+  /* Settings */
+  .settings-header { padding: 14px 0 20px; }
+  .settings-title { font-family: var(--headline); font-weight: 700; font-size: 26px; letter-spacing: -0.02em; margin: 0; }
+  .settings-scroll { flex: 1; overflow: auto; }
+  .set-group { background: var(--surface); border-radius: 14px; margin-bottom: 18px; overflow: hidden; border: 1px solid var(--border); }
+  .set-group-label { font-family: var(--headline); font-weight: 600; font-size: 11px; color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.08em; padding: 0 4px 8px; }
+  .set-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--border-soft); font-size: 14px; }
+  .set-item:last-child { border-bottom: none; }
+  .set-item .lbl { color: #fff; font-weight: 500; }
+  .set-item .lbl small { display: block; color: var(--text-mute); font-weight: 400; font-size: 11px; margin-top: 2px; }
+  .set-item .val { color: var(--text-dim); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+  .set-item.danger .lbl { color: var(--red); }
+  .acct-card { padding: 16px; border-bottom: 1px solid var(--border-soft); display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 42px; height: 42px; border-radius: 12px; background: var(--pink-grad); display: flex; align-items: center; justify-content: center; font-family: var(--headline); font-weight: 700; color: #fff; font-size: 16px; }
+  .acct-info .name { font-family: var(--headline); font-weight: 600; font-size: 14px; }
+  .acct-info .sub { color: var(--text-mute); font-size: 11px; margin-top: 2px; }
+  .chev { color: var(--text-mute); }
+
+  .palette { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+  .swatch { display: flex; align-items: center; gap: 10px; background: var(--surface); padding: 8px 14px 8px 8px; border-radius: 10px; border: 1px solid var(--border); font-size: 12px; }
+  .sw-box { width: 32px; height: 32px; border-radius: 8px; }
+  .sw-name { font-family: var(--headline); font-weight: 600; }
+  .sw-hex { color: var(--text-mute); font-family: ui-monospace, "SF Mono", monospace; font-size: 11px; }
+
+  .footer-note { text-align: center; color: var(--text-mute); font-size: 12px; margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--border-soft); }
+
+  @media (max-width: 1000px) {
+    .page { padding: 32px 20px 80px; }
+    .hero { flex-direction: column; align-items: flex-start; gap: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="hero">
+    <div>
+      <div class="brand">
+        <span class="cal">Cal</span><span class="ory">ory</span>
+        <span class="tag">it's meals… with insight</span>
+      </div>
+      <p style="color: var(--text-dim); font-size: 15px; max-width: 560px; margin: 20px 0 0;">
+        Functional app screens — the 7 screens a user actually scans, saves, and browses meals in. Everything a real session touches lives here.
+      </p>
+      <div class="palette">
+        <div class="swatch"><div class="sw-box" style="background: var(--pink-grad);"></div><div><div class="sw-name">Primary</div><div class="sw-hex">#EC4899 → #F43F5E</div></div></div>
+        <div class="swatch"><div class="sw-box" style="background: var(--calorie-grad);"></div><div><div class="sw-name">Calorie</div><div class="sw-hex">#FBBF24 → #F97316</div></div></div>
+        <div class="swatch"><div class="sw-box" style="background: var(--bg);"></div><div><div class="sw-name">BG</div><div class="sw-hex">#130720</div></div></div>
+        <div class="swatch"><div class="sw-box" style="background: var(--surface);"></div><div><div class="sw-name">Surface</div><div class="sw-hex">#251336</div></div></div>
+      </div>
+    </div>
+    <div class="hero-meta">
+      <div><strong style="color:#fff">7 functional screens</strong></div>
+      <div style="margin-top: 4px;">Headlines in SF Pro Rounded</div>
+      <div>Body in SF Pro Text / system</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title">Functional app screens</h2>
+    <p class="section-sub">iPhone-sized frames (390 pt scaled). Bottom tab bar on Photo, History, and Settings. Analyzing, Result, and Detail push modally.</p>
+
+    <div class="grid">
+      <!-- 1. ONBOARDING -->
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="screen">
+            <div class="status-bar"><span>9:41</span><div class="right"><div class="status-icon wifi"></div><div class="status-icon batt"></div></div></div>
+            <div class="content onb-content">
+              <div class="onb-skip">Skip</div>
+              <div class="onb-visual">
+                <div class="onb-icon">
+                  <div class="inner">
+                    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                  </div>
+                </div>
+                <div>
+                  <h1 class="onb-title">Snap your meal,<br/>know the number.</h1>
+                  <p class="onb-desc">Point your camera at any plate. We'll estimate calories, label the dish, and save it to your history — all in about 10 seconds.</p>
+                </div>
+                <div class="onb-dots"><div class="onb-dot active"></div><div class="onb-dot"></div><div class="onb-dot"></div></div>
+              </div>
+              <div class="onb-ctas">
+                <button class="btn btn-primary btn-full">Get started</button>
+                <button class="btn btn-ghost btn-full">I already have an account</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-label">1 · Onboarding <span>3 cards · optional sign-in on #3</span></div>
+      </div>
+
+      <!-- 2. PHOTO -->
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="screen camera-screen">
+            <div class="status-bar"><span>9:41</span><div class="right"><div class="status-icon wifi"></div><div class="status-icon batt"></div></div></div>
+            <div class="camera-top">
+              <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
+              <div style="font-size:14px;">Capture</div>
+              <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2zM12 13l-3-3M12 13l3-3M12 13V4"/></svg></div>
+            </div>
+            <div class="camera-view">
+              <div class="camera-hint">Line up your plate inside the frame</div>
+              <div class="frame-guide"><div class="frame-corner-tr"></div><div class="frame-corner-bl"></div></div>
+            </div>
+            <div class="camera-controls">
+              <div class="ctrl-side"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
+              <div class="shutter"><div class="core"></div></div>
+              <div class="ctrl-side"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></div>
+            </div>
+            <div class="tabbar">
+              <div class="tab active"><div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>Capture</div>
+              <div class="tab"><div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h3l3-9 6 18 3-9h3"/></svg></div>History</div>
+              <div class="tab"><div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>Settings</div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-label">2 · Photo <span>live camera · square frame guide</span></div>
+      </div>
+
+      <!-- 3. ANALYZING -->
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="screen">
+            <div class="status-bar"><span>9:41</span><div class="right"><div class="status-icon wifi"></div><div class="status-icon batt"></div></div></div>
+            <div class="content analyze-content">
+              <div class="analyze-thumb"><div class="analyze-scanning"></div></div>
+              <div class="analyze-text">
+                <h2>Reading the plate…</h2>
+                <p>Estimating calories, labelling the dish</p>
+                <div class="analyze-dots"><span></span><span></span><span></span></div>
+              </div>
+              <button class="btn btn-outline" style="margin-top: 20px;">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <div class="phone-label">3 · Analyzing <span>held during AI inference</span></div>
+      </div>
+
+      <!-- 4. RESULT -->
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="screen">
+            <div class="status-bar"><span>9:41</span><div class="right"><div class="status-icon wifi"></div><div class="status-icon batt"></div></div></div>
+            <div class="content">
+              <div class="result-top"><span class="cancel">Discard</span><span class="title">New meal</span><span class="cancel" style="color: var(--pink);">Save</span></div>
+              <div class="result-scroll">
+                <div class="result-hero">
+                  <div class="result-thumb"></div>
+                  <div>
+                    <div class="result-kcal">620<span class="unit">kcal</span></div>
+                    <div class="confidence-row">
+                      <div class="stars">
+                        <svg viewBox="0 0 24 24" fill="#FBBF24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <svg viewBox="0 0 24 24" fill="#FBBF24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <svg viewBox="0 0 24 24" fill="#FBBF24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <svg viewBox="0 0 24 24" fill="#FBBF24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <svg viewBox="0 0 24 24" fill="rgba(255,255,255,0.15)"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                      </div>
+                      <span class="conf-text">High confidence</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="field-group"><label class="field-label">Meal</label><div class="field">Grilled chicken bowl</div></div>
+                <div class="field-group">
+                  <label class="field-label">Ingredients</label>
+                  <div class="chips">
+                    <div class="chip">Chicken · 180g</div>
+                    <div class="chip">Brown rice · 120g</div>
+                    <div class="chip">Avocado · 60g</div>
+                    <div class="chip">Mixed greens</div>
+                    <div class="chip add">+ Add</div>
+                  </div>
+                </div>
+                <div class="field-group"><label class="field-label">Notes</label><div class="field" style="color: var(--text-mute);">Add a note…</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-label">4 · Result <span>confidence chip · all fields editable</span></div>
+      </div>
+
+      <!-- 5. HISTORY -->
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="screen">
+            <div class="status-bar"><span>9:41</span><div class="right"><div class="status-icon wifi"></div><div class="status-icon batt"></div></div></div>
+            <div class="content">
+              <div class="history-header">
+                <h1 class="history-title">History</h1>
+                <div class="search-bar">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                  <span>Search meals</span>
+                </div>
+              </div>
+              <div class="filter-chips">
+                <div class="filter-chip active">All</div>
+                <div class="filter-chip">Today</div>
+                <div class="filter-chip">This week</div>
+                <div class="filter-chip">This month</div>
+                <div class="filter-chip">&lt; 500 kcal</div>
+              </div>
+              <div class="history-scroll">
+                <div class="day-header">Today · Mon Nov 24</div>
+                <div class="meal-row"><div><div class="label">Grilled chicken bowl</div><div class="time">1:12 PM · photo</div></div><div class="kcal">620<span>kcal</span></div></div>
+                <div class="meal-row"><div><div class="label">Oatmeal with berries</div><div class="time">8:04 AM · photo</div></div><div class="kcal">340<span>kcal</span></div></div>
+                <div class="day-header">Yesterday</div>
+                <div class="meal-row"><div><div class="label">Margherita pizza, 2 slices</div><div class="time">7:45 PM · photo</div></div><div class="kcal">560<span>kcal</span></div></div>
+                <div class="meal-row"><div><div class="label">Greek salad</div><div class="time">12:30 PM · photo</div></div><div class="kcal">410<span>kcal</span></div></div>
+                <div class="meal-row"><div><div class="label">Protein shake</div><div class="time">6:20 AM · manual</div></div><div class="kcal">220<span>kcal</span></div></div>
+                <div class="day-header">Sat Nov 22</div>
+                <div class="meal-row"><div><div class="label">Pad thai</div><div class="time">8:15 PM · photo</div></div><div class="kcal">780<span>kcal</span></div></div>
+              </div>
+            </div>
+            <div class="tabbar">
+              <div class="tab"><div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>Capture</div>
+              <div class="tab active"><div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h3l3-9 6 18 3-9h3"/></svg></div>History</div>
+              <div class="tab"><div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>Settings</div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-label">5 · History <span>search · filters · grouped by day</span></div>
+      </div>
+
+      <!-- 6. DETAIL -->
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="screen">
+            <div class="status-bar"><span>9:41</span><div class="right"><div class="status-icon wifi"></div><div class="status-icon batt"></div></div></div>
+            <div class="content">
+              <div class="detail-header">
+                <div class="back-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg></div>
+                <div class="more-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></div>
+              </div>
+              <div class="detail-scroll">
+                <div class="detail-photo"></div>
+                <h1 class="detail-label">Grilled chicken bowl</h1>
+                <p class="detail-time">Today, 1:12 PM · from photo</p>
+                <div class="detail-kcal">620<span class="unit">kcal</span></div>
+                <div class="confidence-row">
+                  <div class="stars">
+                    <svg viewBox="0 0 24 24" fill="#FBBF24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="#FBBF24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="#FBBF24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="#FBBF24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="rgba(255,255,255,0.15)"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                  </div>
+                  <span class="conf-text">High confidence · gemini-flash</span>
+                </div>
+                <div class="macro-row">
+                  <div class="macro"><div class="name">Protein</div><div class="val">42<span>g</span></div></div>
+                  <div class="macro"><div class="name">Carbs</div><div class="val">58<span>g</span></div></div>
+                  <div class="macro"><div class="name">Fat</div><div class="val">18<span>g</span></div></div>
+                </div>
+                <div class="detail-section-title">Ingredients</div>
+                <div class="ingredient-list">
+                  <div class="ingredient"><div class="name">Grilled chicken<span>180g</span></div><div class="k">297 kcal</div></div>
+                  <div class="ingredient"><div class="name">Brown rice<span>120g</span></div><div class="k">148 kcal</div></div>
+                  <div class="ingredient"><div class="name">Avocado<span>60g</span></div><div class="k">96 kcal</div></div>
+                  <div class="ingredient"><div class="name">Mixed greens<span>40g</span></div><div class="k">12 kcal</div></div>
+                  <div class="ingredient"><div class="name">Olive oil drizzle<span>8g</span></div><div class="k">67 kcal</div></div>
+                </div>
+                <div style="display: flex; gap: 10px; padding: 20px 0 16px;">
+                  <button class="btn btn-outline" style="flex:1;">Edit</button>
+                  <button class="btn btn-danger-outline" style="flex:1;">Delete</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-label">6 · Detail <span>photo within 7-day window</span></div>
+      </div>
+
+      <!-- 7. SETTINGS -->
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="screen">
+            <div class="status-bar"><span>9:41</span><div class="right"><div class="status-icon wifi"></div><div class="status-icon batt"></div></div></div>
+            <div class="content">
+              <div class="settings-header"><h1 class="settings-title">Settings</h1></div>
+              <div class="settings-scroll">
+                <div class="set-group-label">Account</div>
+                <div class="set-group">
+                  <div class="acct-card">
+                    <div class="avatar">S</div>
+                    <div class="acct-info"><div class="name">Guest user</div><div class="sub">Sign in to sync across devices</div></div>
+                  </div>
+                  <div class="set-item"><div class="lbl">Sign in or create account</div><div class="val"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg></div></div>
+                </div>
+                <div class="set-group-label">Preferences</div>
+                <div class="set-group">
+                  <div class="set-item"><div class="lbl">Units</div><div class="val">kcal <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg></div></div>
+                  <div class="set-item"><div class="lbl">Photo retention<small>Auto-delete photos older than 7 days</small></div><div class="val">7 days <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg></div></div>
+                </div>
+                <div class="set-group-label">Data</div>
+                <div class="set-group">
+                  <div class="set-item"><div class="lbl">Export all data<small>Download as JSON</small></div><div class="val"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg></div></div>
+                  <div class="set-item"><div class="lbl">Import from backup</div><div class="val"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg></div></div>
+                  <div class="set-item danger"><div class="lbl">Wipe all data</div><div class="val"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg></div></div>
+                </div>
+                <div class="set-group-label">About</div>
+                <div class="set-group">
+                  <div class="set-item"><div class="lbl">Re-run onboarding</div><div class="val"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg></div></div>
+                  <div class="set-item"><div class="lbl">Version</div><div class="val">1.0.0 · gemini-flash</div></div>
+                </div>
+                <p style="color:var(--text-mute); font-size:11px; text-align:center; padding: 16px 20px 20px;">Calorie numbers are AI estimates, not medical advice.</p>
+              </div>
+            </div>
+            <div class="tabbar">
+              <div class="tab"><div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>Capture</div>
+              <div class="tab"><div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h3l3-9 6 18 3-9h3"/></svg></div>History</div>
+              <div class="tab active"><div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>Settings</div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-label">7 · Settings <span>account · data · about</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">Calory · functional app screens · v1 design pass</div>
+</div>
+</body>
+</html>
