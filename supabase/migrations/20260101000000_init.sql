@@ -1,2 +1,0 @@
--- Placeholder. Schema, indexes, RLS, storage policies and scan_counters land in Phase 0
--- once the SQL is reviewed (see docs/assumptions-and-plan.md).
