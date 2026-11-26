@@ -1,8 +1,8 @@
 # Calory — Assumptions & Plan (for review)
 
-**Status:** Step 1 scaffold done and committed (`npm run lint`, `npm run build`, `npm test` pass; `npm run dev` serves the shell, verified by HTTP 200 on `/`, `/src/main.tsx`, `/src/index.css`; no browser opened). No feature code written. **Stopped — awaiting your review before Phase 1.**
+**Status:** Phases 0–2 are implemented (code complete, not yet verified end to end). See **§9 Build status** at the bottom for what was verified, what wasn't, and every deviation from the design/docs. Sections 0–8 below are the original review doc; where §9 contradicts them, §9 wins.
 
-Repo root is this folder (`git init`, branch `main`). Commits so far: docs/design baseline → scaffold.
+Repo root is this folder (`git init`, branch `main`).
 
 ---
 
@@ -259,3 +259,45 @@ Status: **Open** = needs your call; **Proposed** = I have a default and will use
 
 - `frontend.md` — macros "hidden when any value is null"; flow 5 and the "Edit" button description (now inline editing); "7 in-app screens" list includes Edit-less Detail only.
 - `architecture.md` / `backend.md` — `@tanstack/virtual` (→ `@tanstack/react-virtual`); `meals` + `user_settings` only (now + `scan_counters`); client "sends … user id" to `scan` (now JWT only); photo key "meal uuid + .jpg" (proposed `{user_id}/{meal_id}.jpg`).
+
+---
+
+## 9. Build status (after "finish the whole thing")
+
+### Verified
+- `tsc -b`, `oxlint` (1 warning: TanStack Virtual "incompatible-library" notice, harmless), `vite build`, and the dev server boot all pass.
+- 45 unit tests pass: scan schema + sanity flags + confidence mapping, preprocess geometry, dates, units, parsing, import-file validation, platform/gate-variant detection.
+
+### NOT verified — please treat as untested
+- **Nothing has been run in a browser or on a phone.** Camera, install flow, layout fidelity vs the design, and the sticky-header virtual list were never seen rendering.
+- **The SQL migration has never been executed.** The Docker daemon wasn't running, so I didn't start a local Supabase. The RLS test suite (`supabase/tests/rls.test.ts`, 9 tests) is written and is skipped unless `SUPABASE_URL` etc. are set. First thing to do: `supabase start`, then run it.
+- **Edge functions have never run** (no Deno here). `scan` has not talked to Gemini; the model id `gemini-2.5-flash` and the `responseSchema` shape are from memory and need checking against current Gemini docs (Q15).
+- No Supabase project exists, no deploy pipeline, no hosting (Q50). Phase 0 step 5 ("deploy pipeline") is **not done**.
+
+### Decisions I made from the "Proposed" list (override any)
+Q9 settings columns · Q10 `{user_id}/{meal_id}.jpg` storage path · Q11 `updated_at` trigger + check constraints · Q12 UTC day, count-before-call, no refund, atomic `increment_scan` (service role only), cap in `SCAN_DAILY_LIMIT` · Q14 `user_cap` vs `ai_quota` codes · Q16 client removes photo on delete · Q18 shared Zod file in `supabase/functions/_shared/` · Q19 2 MB on decoded bytes · Q20 camera prompt on first Photo entry · Q22 thresholds: flag > 3,000 kcal, any macro > 300 g, or macros-vs-calories off by > 50%; negatives rejected · Q23 retention options 1/3/7/30 days · Q24 import: validate all first, force current user id, regenerate colliding ids · Q25 wipe keeps account and scan counters · Q26 export capped at 1,000, download only on completion · Q30 "Capture" label · Q35 macros always an object of three nullable keys · Q37 High/Medium/Low text · Q40 `ilike '%q%'` search · Q41 Monday-start weeks, device timezone · Q43 kJ display-only · Q44 first-run disclaimer sheet · Q48 sign-out starts a fresh anonymous session · Q49 onboarding flag in localStorage · Q53 `verify_jwt`, 20 s Gemini timeout, `ALLOWED_ORIGIN` env · Q55 `.gitattributes`.
+
+### Deviations from the design (raised, not hidden)
+1. **Detail has no Edit button and no "⋯" button.** Every field is tap-to-edit and autosaves on blur (Q34, my proposal). Delete is full width. The design's Edit/⋯ are undefined with inline editing.
+2. **Camera controls:** top-left = flash (only if the device supports torch, else blank); bottom-left = gallery; bottom-right = **manual entry** (pencil) instead of the design's grid icon; top-right (upload icon) omitted since the gallery is bottom-left (Q38).
+3. **Result screen shows the macros tile row**, which the design's Result mockup lacks (your decision); I used the Detail tile style, not the text strip in `frontend.md`.
+4. **Onboarding:** "Next" on cards 1–2, "Get started" on card 3 (design shows "Get started" on card 1). Cards 2 and 3 copy is mine.
+5. **Install gate:** content/steps for the Android and Desktop tabs are my own copy (not in the design). The fake QR in the design is a real `qrcode.react` QR. The phone mockup on the right is shown only on wide screens.
+6. **No fake device chrome** (status bar, notch); safe-area insets instead. Sizes use the design's px values as-is, so type reads slightly small on a ~390 px phone (Q29 still open).
+7. Added UI the design doesn't have: filter panel (calorie slider + source) behind a "Filters" chip, scans-used line, retention picker, import merge/replace sheet, auth sheet, disclaimer sheet, offline banner, sanity-flag banner, "photo removed" and "retry upload" notes on Detail.
+8. Scan animation: the design's static scan line sweeps up and down.
+
+### Known gaps / things I'd do next
+- **Q17:** the photo blob is memory-only, so "Retry upload" works only until the app is reloaded; nothing survives a refresh mid-scan. IndexedDB persistence is not built.
+- **Q13:** anonymous-user farming can bypass the 50/day cap; no captcha or IP limit.
+- **Q47:** email confirmation is **off** in `config.toml` for v1 convenience — turn it on and add redirect/email templates before launch. Password reset is not built.
+- **Q46:** signing into an existing account from a guest session discards guest data (warned in the UI).
+- **Q15:** Gemini free-tier data-use terms still need your decision.
+- **Q45, Q31, Q32, Q50, Q51:** domain, real icons (current ones are generated gradients, maskable-only), hosting, Sentry — unchanged and open.
+- `prune-photos` has no schedule configured (SQL in README); the orphan-photo sweep is not implemented (only expired-photo cleanup); a batch full of not-yet-expired rows could starve the loop.
+- Main JS bundle is ~710 kB (209 kB gzip); no code-splitting yet.
+- `docs/` (frontend/backend/architecture) are still stale per §8; I didn't touch them.
+- `CLAUDE.md` is still empty (Q54).
+
+### Commits
+docs/design baseline → scaffold → router/tab shell → schema + edge functions → client data layer → shared components → screens → RLS test/CI/README → this doc update.
