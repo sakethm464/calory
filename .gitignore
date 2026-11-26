@@ -1,0 +1,15 @@
+node_modules
+dist
+dev-dist
+*.local
+.env
+.env.*
+!.env.example
+supabase/.temp
+supabase/.branches
+*.tsbuildinfo
+.DS_Store
+npm-debug.log*
+.vscode/*
+!.vscode/extensions.json
+.idea
