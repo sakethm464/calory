@@ -11,6 +11,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@neon/config": "^1.16.0",
+    "@neon/env": "^2.1.27",
     "@supabase/supabase-js": "^2.109.0",
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-virtual": "^3.14.28",
