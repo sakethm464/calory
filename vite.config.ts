@@ -46,6 +46,7 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/neon-auth\//],
         // Neon traffic is never cached (docs/frontend.md → PWA shell & offline).
         runtimeCaching: [
           {

@@ -11,8 +11,23 @@ export const neonConfigured = Boolean(databaseUrl && scanUrl && photosUrl)
 
 if (!neonConfigured) console.warn('Neon env vars missing — see README "Run locally".')
 
+// Neon derives the auth and Data API hosts by inserting a label after the first hostname label.
+function derive(base: string) {
+  const u = new URL(base)
+  const [first, ...rest] = u.hostname.split('.')
+  const host = (label: string) => `${u.protocol}//${[first, label, ...rest].join('.')}${u.port ? `:${u.port}` : ''}${u.pathname.replace(/\/$/, '')}`
+  return { auth: host('neonauth') + '/auth', dataApi: host('apirest') + '/rest/v1' }
+}
+
 // Placeholder keeps the shell rendering when unconfigured; every request then fails visibly.
-export const neon = createClient(databaseUrl || 'https://unconfigured.invalid.local/neondb')
+const urls = derive(databaseUrl || 'https://unconfigured.invalid.local/neondb')
+
+// In production, auth goes through our own origin (see the /neon-auth rewrite in vercel.json) so
+// the session cookie is first-party. iOS Safari blocks the cross-site cookie from *.neon.tech,
+// which breaks sign-up/sign-in in the installed PWA.
+const authUrl = import.meta.env.PROD && neonConfigured ? `${window.location.origin}/neon-auth` : urls.auth
+
+export const neon = createClient({ auth: { url: authUrl }, dataApi: { url: urls.dataApi } })
 
 /** Calls one of the Neon Functions with the signed-in user's token. */
 export async function callFunction(fn: 'scan' | 'photos', path = '', init: RequestInit = {}): Promise<Response> {
