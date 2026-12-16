@@ -1,11 +1,29 @@
 import { defineConfig } from "@neon/config/v1";
 
-// Seeded by `neon config init --from-branch` from production.
-// The AI Gateway is not readable from a branch (always available, credential-gated), so add
-// `aiGateway: true` if the policy should declare it.
+// Origin the functions accept browser requests from. Set ALLOWED_ORIGIN in your shell when
+// deploying for production; otherwise any origin is accepted (requests still need a user token).
+const ALLOWED_ORIGIN = { value: process.env.ALLOWED_ORIGIN, required: false } as const;
+
 export default defineConfig({
   auth: true,
+  dataApi: true,
   buckets: {
-    uploads: { access: "private" },
+    "meal-photos": { access: "private" },
+  },
+  functions: {
+    scan: {
+      name: "meal scan",
+      source: "functions/scan.ts",
+      env: {
+        // Read from the environment of whoever runs `neon deploy`. Never write it into a file.
+        GOOGLE_API_KEY: { value: process.env.GOOGLE_API_KEY, required: true },
+        ALLOWED_ORIGIN,
+      },
+    },
+    photos: {
+      name: "meal photos",
+      source: "functions/photos.ts",
+      env: { ALLOWED_ORIGIN },
+    },
   },
 });

@@ -1,7 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AuthSheet } from '../components/AuthSheet'
 import { ConfirmSheet, Sheet } from '../components/Sheet'
 import { useScanUsage, useSession, useSettings, useUpdateSettings } from '../hooks/data'
 import { signOut } from '../lib/auth'
@@ -12,7 +11,8 @@ import {
   wipeAll,
 } from '../lib/dataTransfer'
 import { EXPORT_MEAL_CAP, parseImport, type ParsedImport } from '../lib/importFile'
-import { RETENTION_OPTIONS, DAILY_SCAN_LIMIT } from '../types/meal'
+import { DAILY_SCAN_LIMIT } from '../types/meal'
+import { useScanStore } from '../stores/scanStore'
 import { useUiStore } from '../stores/uiStore'
 
 const Chev = () => (
@@ -67,12 +67,10 @@ function Row({
 
 type Dialog =
   | null
-  | { kind: 'auth' }
   | { kind: 'signout' }
   | { kind: 'wipe1' }
   | { kind: 'wipe2' }
   | { kind: 'import'; data: ParsedImport }
-  | { kind: 'retention' }
   | { kind: 'message'; title: string; body: string }
 
 export function Settings() {
@@ -89,7 +87,6 @@ export function Settings() {
   const [busy, setBusy] = useState(false)
 
   if (!session) return null
-  const anonymous = session.isAnonymous
   const close = () => setDialog(null)
   const msg = (title: string, body: string) => setDialog({ kind: 'message', title, body })
 
@@ -143,18 +140,13 @@ export function Settings() {
         <Group label="Account">
           <div className="flex items-center gap-3 border-b border-border-soft p-4">
             <div className="flex h-[42px] w-[42px] items-center justify-center rounded-[12px] bg-pink-grad font-headline text-base font-bold">
-              {(session.email ?? 'G')[0].toUpperCase()}
+              {(session.email ?? '?')[0].toUpperCase()}
             </div>
             <div>
-              <div className="font-headline text-sm font-semibold">{anonymous ? 'Guest user' : session.email}</div>
-              <div className="mt-0.5 text-[11px] text-text-mute">
-                {anonymous ? 'Sign in to sync across devices' : 'Signed in'}
-              </div>
+              <div className="font-headline text-sm font-semibold">{session.email}</div>
+              <div className="mt-0.5 text-[11px] text-text-mute">Signed in</div>
             </div>
           </div>
-          {anonymous ? (
-            <Row label="Sign in or create account" onClick={() => setDialog({ kind: 'auth' })} />
-          ) : null}
           <Row label="Sign out" danger onClick={() => setDialog({ kind: 'signout' })} />
         </Group>
 
@@ -163,12 +155,6 @@ export function Settings() {
             label="Units"
             value={settings.units === 'kj' ? 'kJ' : 'kcal'}
             onClick={() => update.mutate({ units: settings.units === 'kcal' ? 'kj' : 'kcal' })}
-          />
-          <Row
-            label="Photo retention"
-            hint={`Auto-delete photos older than ${settings.photo_retention_days} days`}
-            value={`${settings.photo_retention_days} days`}
-            onClick={() => setDialog({ kind: 'retention' })}
           />
           <Row
             label="Scans today"
@@ -210,50 +196,22 @@ export function Settings() {
         }}
       />
 
-      {dialog?.kind === 'auth' && (
-        <AuthSheet
-          anonymous={anonymous}
-          onClose={close}
-          onDone={() => {
-            close()
-            void refreshAll()
-          }}
-        />
-      )}
-
       {dialog?.kind === 'signout' && (
         <ConfirmSheet
           title="Sign out?"
-          body={
-            anonymous
-              ? "You're a guest, so signing out permanently loses your meals. Export them first, or create an account."
-              : "You'll be signed out on this device. Your data stays in your account."
-          }
+          body="You'll be signed out on this device. Your data stays in your account."
           confirmLabel="Sign out"
-          danger={anonymous}
           busy={busy}
           onCancel={close}
-          onConfirm={() => void run(async () => { await signOut(); await refreshAll() }, 'Sign out failed')}
+          onConfirm={() =>
+            void run(async () => {
+              await useScanStore.getState().discard() // don't leave an unsaved meal for the next user
+              await signOut()
+              qc.clear()
+              window.location.assign('/')
+            }, 'Sign out failed')
+          }
         />
-      )}
-
-      {dialog?.kind === 'retention' && (
-        <Sheet title="Photo retention" onClose={close}>
-          <div className="space-y-2">
-            {RETENTION_OPTIONS.map((d) => (
-              <button
-                key={d}
-                className={`btn w-full ${settings.photo_retention_days === d ? 'btn-primary' : 'btn-outline'}`}
-                onClick={() => {
-                  update.mutate({ photo_retention_days: d })
-                  close()
-                }}
-              >
-                {d} {d === 1 ? 'day' : 'days'}
-              </button>
-            ))}
-          </div>
-        </Sheet>
       )}
 
       {dialog?.kind === 'import' && (

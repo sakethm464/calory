@@ -1,3 +1,5 @@
+> **Note:** the backend is now Neon, not Supabase. Signing in is required (no guest accounts) and photos are not auto-deleted. Where this document differs, [backend.md](backend.md) is current.
+
 # Calory — Frontend
 
 Everything the user sees and touches. React PWA in a mobile browser; talks only to Supabase. The full app is **gated behind install** — users must add Calory to their home screen before the scanning features unlock.
@@ -23,7 +25,7 @@ Out of scope here: data persistence, auth logic, AI calls — all in `backend.md
 | Analyzing | Hold during AI inference | Thumbnail of just-taken photo, spinner, Cancel |
 | Result | Show estimate + let user confirm | Photo thumb, calorie number, confidence chip (1–5 stars), label (editable), macros row (protein / carbs / fat), ingredient chips, notes, Save, Discard |
 | History | Browse + search past meals | Search bar, filter chips, virtualized list (label + calories + date only, no thumbnail), empty state |
-| Detail | Read-only view of one saved meal | Photo (if still within 7-day window), calorie value, label, macros row, ingredients, notes, created_at, Edit, Delete |
+| Detail | Read-only view of one saved meal | Photo (if any), calorie value, label, macros row, ingredients, notes, created_at, Edit, Delete |
 | Settings | Account + data controls | Sign in/out, units, photo retention, export/import, wipe, about |
 
 Bottom tab bar on Photo, History, Settings. Analyzing, Result, Detail are modal pushes. Install gate is a full-screen takeover with no navigation.
@@ -124,7 +126,7 @@ Runs entirely on-device before any network call.
 ## History & search
 
 - **Rendering**: virtualized list via `@tanstack/virtual`. At scale, 1,000 meal rows must not mount 1,000 DOM nodes.
-- Each row: label + calories + date. No photo thumbnail — photos vanish after 7 days and don't belong in the scrolling list.
+- Each row: label + calories + date. No photo thumbnail — photos don't belong in the scrolling list.
 - **Search**: Postgres `pg_trgm` server-side on the `label` column. Debounce input 150ms.
 - **Filters**: today / this week / this month; calorie range slider; source (photo / manual). Stack with the search query.
 - **Grouping**: sticky date headers per day.
@@ -136,7 +138,6 @@ Runs entirely on-device before any network call.
 | Account | Sign in / sign up | Anonymous | Convert anonymous → email+password without data loss |
 | Account | Sign out | Action | Warns anonymous users data will be lost |
 | Units | kcal / kJ | kcal | Display-only |
-| Privacy | Photo retention | 7 days | Backend auto-deletes photos older than 7 days |
 | Data | Export all data | Action | JSON download |
 | Data | Import data | Action | Merge / replace prompt |
 | Data | Wipe all data | Action | Two-step confirm |

@@ -1,27 +1,19 @@
 // AI proxy: photo in, structured meal estimate out. Holds the only copy of GOOGLE_API_KEY.
 // Auth: user id comes from the verified JWT (never the request body).
 // Cap: 50 scans / user / UTC day via public.increment_scan (counted before the Gemini call).
-import { createClient } from '@supabase/supabase-js'
-import { scanResultSchema, type ScanErrorCode } from '../_shared/scanSchema.ts'
+import { attachDatabasePool } from '@neon/functions'
+import pg from 'pg'
+import { json, preflight, userIdFrom } from './shared/http.ts'
+import { scanResultSchema, type ScanErrorCode } from './shared/scanSchema.ts'
 
-const DAILY_LIMIT = Number(Deno.env.get('SCAN_DAILY_LIMIT') ?? '50')
+const DAILY_LIMIT = Number(process.env.SCAN_DAILY_LIMIT || '50')
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024
-const MODEL = Deno.env.get('GEMINI_MODEL') ?? 'gemini-2.5-flash'
+const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash'
 const GEMINI_TIMEOUT_MS = 20_000
-const ALLOWED_ORIGIN = Deno.env.get('ALLOWED_ORIGIN') ?? '*'
 
-const cors = {
-  'access-control-allow-origin': ALLOWED_ORIGIN,
-  'access-control-allow-headers': 'authorization, x-client-info, apikey, content-type',
-  'access-control-allow-methods': 'POST, OPTIONS',
-}
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 5 })
+attachDatabasePool(pool)
 
-function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...cors, 'content-type': 'application/json' },
-  })
-}
 const fail = (error: ScanErrorCode, status: number, extra: Record<string, unknown> = {}) =>
   json({ error, ...extra }, status)
 
@@ -60,23 +52,16 @@ function base64Bytes(b64: string): number {
   return Math.floor((b64.length * 3) / 4) - pad
 }
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
+async function handle(req: Request): Promise<Response> {
+  if (req.method === 'OPTIONS') return preflight()
   if (req.method !== 'POST') return fail('bad_request', 405)
 
-  const url = Deno.env.get('SUPABASE_URL')
-  const anonKey = Deno.env.get('SUPABASE_ANON_KEY')
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-  const googleKey = Deno.env.get('GOOGLE_API_KEY')
-  if (!url || !anonKey || !serviceKey || !googleKey) return fail('unavailable', 503)
+  const googleKey = process.env.GOOGLE_API_KEY
+  if (!googleKey) return fail('unavailable', 503)
 
   // 1. Who is calling? Verified JWT only.
-  const authHeader = req.headers.get('authorization')
-  if (!authHeader) return fail('unauthorized', 401)
-  const asUser = createClient(url, anonKey, { global: { headers: { Authorization: authHeader } } })
-  const { data: auth, error: authError } = await asUser.auth.getUser()
-  if (authError || !auth.user) return fail('unauthorized', 401)
-  const userId = auth.user.id
+  const userId = await userIdFrom(req)
+  if (!userId) return fail('unauthorized', 401)
 
   // 2. Validate payload.
   let imageBase64: string
@@ -90,14 +75,15 @@ Deno.serve(async (req) => {
   if (base64Bytes(imageBase64) > MAX_IMAGE_BYTES) return fail('too_large', 413)
 
   // 3. Daily cap (atomic; counted before the AI call, no refund on failure).
-  const admin = createClient(url, serviceKey)
   const today = new Date().toISOString().slice(0, 10)
-  const { data: used, error: capError } = await admin.rpc('increment_scan', {
-    p_user: userId,
-    p_date: today,
-    p_limit: DAILY_LIMIT,
-  })
-  if (capError) return fail('unavailable', 503)
+  let used: number | null
+  try {
+    const res = await pool.query('select public.increment_scan($1, $2, $3) as used', [userId, today, DAILY_LIMIT])
+    used = res.rows[0].used
+  } catch (e) {
+    console.error(e)
+    return fail('unavailable', 503)
+  }
   if (used === null) return fail('user_cap', 429, { usage: { used: DAILY_LIMIT, limit: DAILY_LIMIT } })
 
   // 4. Gemini.
@@ -143,4 +129,6 @@ Deno.serve(async (req) => {
   } catch {
     return fail('ai_failed', 502)
   }
-})
+}
+
+export default { fetch: handle }

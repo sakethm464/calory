@@ -1,3 +1,5 @@
+> **Note:** the backend is now Neon, not Supabase. Signing in is required (no guest accounts) and photos are not auto-deleted. Where this document differs, [backend.md](backend.md) is current.
+
 # Calory — Assumptions & Plan (for review)
 
 **Status:** Phases 0–2 are implemented (code complete, not yet verified end to end). See **§9 Build status** at the bottom for what was verified, what wasn't, and every deviation from the design/docs. Sections 0–8 below are the original review doc; where §9 contradicts them, §9 wins.

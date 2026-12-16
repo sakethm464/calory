@@ -1,10 +1,10 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { photoPath, removePhotoObject, scanPhoto, ScanError, uploadPhotoObject } from '../lib/api'
+import { removePhotoObject, scanPhoto, ScanError, uploadPhotoObject } from '../lib/api'
 import { queryClient } from '../lib/queryClient'
 import { queryKeys } from '../lib/queryKeys'
 import { utcToday } from '../lib/dates'
-import { EMPTY_MACROS } from '../../supabase/functions/_shared/scanSchema'
+import { EMPTY_MACROS } from '../../functions/shared/scanSchema'
 import type { Ingredient, Macros, MealSource } from '../types/meal'
 
 export interface Draft {
@@ -22,7 +22,7 @@ export interface Draft {
 type Status = 'idle' | 'scanning' | 'error' | 'done'
 type UploadStatus = 'idle' | 'uploading' | 'done' | 'error'
 
-/** Drafts older than this are discarded on the Photo screen (the nightly sweep removes orphans after 3 days). */
+/** Drafts older than this are discarded on the Photo screen. */
 export const DRAFT_MAX_AGE_MS = 48 * 60 * 60 * 1000
 
 interface ScanState {
@@ -71,8 +71,8 @@ const emptyDraft = (mealId: string, source: MealSource): Draft => ({
 })
 
 /** Delete the object once any in-flight upload has settled (the path is deterministic). */
-function removeAfter(userId: string, mealId: string, inflight: Promise<void> | null) {
-  void (inflight ?? Promise.resolve()).then(() => removePhotoObject(photoPath(userId, mealId)))
+function removeAfter(mealId: string, inflight: Promise<void> | null) {
+  void (inflight ?? Promise.resolve()).then(() => removePhotoObject(mealId))
 }
 
 const CLEARED = {
@@ -92,8 +92,8 @@ const CLEARED = {
 export const useScanStore = create<ScanState>()(
   persist(
     (set, get) => {
-      const beginUpload = (blob: Blob, userId: string, mealId: string) => {
-        const promise = uploadPhotoObject(userId, mealId, blob)
+      const beginUpload = (blob: Blob, mealId: string) => {
+        const promise = uploadPhotoObject(mealId, blob)
           .then((path) => {
             if (get().mealId === mealId) set({ photoPath: path, upload: 'done' })
           })
@@ -112,7 +112,7 @@ export const useScanStore = create<ScanState>()(
           const prev = get()
           if (prev.thumbUrl) URL.revokeObjectURL(prev.thumbUrl)
           // Retake: the previous capture's upload is now garbage.
-          if (prev.mealId && prev.userId) removeAfter(prev.userId, prev.mealId, prev.uploadPromise)
+          if (prev.mealId) removeAfter(prev.mealId, prev.uploadPromise)
 
           const mealId = crypto.randomUUID()
           set({
@@ -123,7 +123,7 @@ export const useScanStore = create<ScanState>()(
             userId,
             startedAt: Date.now(),
           })
-          beginUpload(blob, userId, mealId) // runs in parallel with the scan
+          beginUpload(blob, mealId) // runs in parallel with the scan
         },
 
         startScan: async () => {
@@ -187,10 +187,10 @@ export const useScanStore = create<ScanState>()(
           await s.uploadPromise
           if (get().photoPath) return get().photoPath
           // First attempt failed (or we resumed without it): one retry from the in-memory blob.
-          const { blob, userId, mealId } = get()
-          if (!blob || !userId || !mealId) return null
+          const { blob, mealId } = get()
+          if (!blob || !mealId) return null
           try {
-            const path = await uploadPhotoObject(userId, mealId, blob)
+            const path = await uploadPhotoObject(mealId, blob)
             set({ photoPath: path, upload: 'done' })
             return path
           } catch {
@@ -200,11 +200,11 @@ export const useScanStore = create<ScanState>()(
         },
 
         discard: async () => {
-          const { userId, mealId, uploadPromise, controller, thumbUrl } = get()
+          const { mealId, uploadPromise, controller, thumbUrl } = get()
           controller?.abort()
           if (thumbUrl) URL.revokeObjectURL(thumbUrl)
           set({ ...CLEARED })
-          if (userId && mealId) removeAfter(userId, mealId, uploadPromise)
+          if (mealId) removeAfter(mealId, uploadPromise)
         },
 
         reset: () => {

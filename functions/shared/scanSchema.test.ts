@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { confidenceLabel, confidenceStars, sanityFlags, scanResultSchema } from './scanSchema'
+import { confidenceLabel, confidenceStars, sanityFlags, scanResultSchema } from './scanSchema.ts'
 
 const good = {
   label: 'Grilled chicken bowl',

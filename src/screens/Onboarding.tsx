@@ -1,7 +1,5 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AuthSheet } from '../components/AuthSheet'
-import { useSession } from '../hooks/data'
 import { useUiStore } from '../stores/uiStore'
 
 const icon = { fill: 'none', stroke: '#fff', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
@@ -27,8 +25,8 @@ const CARDS = [
     ),
   },
   {
-    title: 'Private by default,\nsynced if you want.',
-    body: "You're set up as a guest right now. Create an account any time to keep your meals across devices. Calorie numbers are estimates, not medical advice.",
+    title: 'Private by default,\nsynced to your account.',
+    body: 'Your meals are tied to your account, so they follow you across devices. Calorie numbers are estimates, not medical advice.',
     icon: (
       <svg width="38" height="38" viewBox="0 0 24 24" {...icon}>
         <rect x="3" y="11" width="18" height="11" rx="2" />
@@ -41,9 +39,7 @@ const CARDS = [
 export function Onboarding() {
   const navigate = useNavigate()
   const complete = useUiStore((s) => s.completeOnboarding)
-  const session = useSession().data
   const [i, setI] = useState(0)
-  const [auth, setAuth] = useState(false)
   const card = CARDS[i]
   const last = i === CARDS.length - 1
 
@@ -81,22 +77,7 @@ export function Onboarding() {
         <button className="btn btn-primary w-full" onClick={last ? finish : () => setI(i + 1)}>
           {last ? 'Get started' : 'Next'}
         </button>
-        <button className="btn btn-ghost w-full" onClick={() => setAuth(true)}>
-          I already have an account
-        </button>
       </div>
-
-      {auth && (
-        <AuthSheet
-          initialMode="signin"
-          anonymous={session?.isAnonymous ?? false}
-          onClose={() => setAuth(false)}
-          onDone={() => {
-            setAuth(false)
-            finish()
-          }}
-        />
-      )}
     </div>
   )
 }

@@ -8,14 +8,22 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test": "vitest run --passWithNoTests",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck:functions": "tsc -p tsconfig.functions.json",
+    "migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
+    "test:rls": "vitest run tests --mode rls"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1191.0",
+    "@aws-sdk/s3-request-presigner": "^3.1191.0",
     "@neon/config": "^1.16.0",
     "@neon/env": "^2.1.27",
-    "@supabase/supabase-js": "^2.109.0",
+    "@neon/functions": "^0.11.0",
+    "@neon/neon-js": "^0.10.3",
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-virtual": "^3.14.28",
+    "jose": "^6.3.1",
+    "pg": "^8.23.1",
     "qrcode.react": "^4.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -27,6 +35,7 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.19.2",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",

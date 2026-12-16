@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayHeader, dayKey, rangeStart, startOfWeek, utcToday, withinRetention } from './dates'
+import { dayHeader, dayKey, rangeStart, startOfWeek, utcToday } from './dates'
 
 describe('dates', () => {
   it('week starts on Monday', () => {
@@ -24,10 +24,4 @@ describe('dates', () => {
   })
   it('utcToday', () => {
     expect(utcToday(new Date('2026-11-25T23:59:00Z'))).toBe('2026-11-25')
-  })
-  it('withinRetention', () => {
-    const now = new Date('2026-11-25T00:00:00Z')
-    expect(withinRetention('2026-11-20T00:00:00Z', 7, now)).toBe(true)
-    expect(withinRetention('2026-11-10T00:00:00Z', 7, now)).toBe(false)
-  })
-})
+  })})

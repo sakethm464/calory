@@ -1,6 +1,6 @@
-// Pure validation of backup files (no Supabase import, so it is unit-testable in Node).
+// Pure validation of backup files (no backend import, so it is unit-testable in Node).
 import { z } from 'zod'
-import { ingredientSchema, macrosSchema } from '../../supabase/functions/_shared/scanSchema'
+import { ingredientSchema, macrosSchema } from '../../functions/shared/scanSchema'
 import type { Settings } from '../types/meal'
 
 export const EXPORT_MEAL_CAP = 1000
@@ -24,7 +24,7 @@ export const importFileSchema = z.object({
   meals: z.array(z.unknown()),
   photos: z.record(z.string(), z.string()).default({}),
   settings: z
-    .object({ units: z.enum(['kcal', 'kj']), photo_retention_days: z.number().int().min(1).max(365) })
+    .object({ units: z.enum(['kcal', 'kj']) })
     .partial()
     .optional(),
 })

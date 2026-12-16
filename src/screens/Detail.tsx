@@ -7,7 +7,7 @@ import { parseAmount } from '../lib/parse'
 import { MacrosRow } from '../components/MacrosRow'
 import { ConfirmSheet } from '../components/Sheet'
 import { useDeleteMeal, usePhotoUrl, useMeal, useSettings, useUpdateMeal, useUploadPhoto } from '../hooks/data'
-import { longWhen, withinRetention } from '../lib/dates'
+import { longWhen } from '../lib/dates'
 import { fromDisplayEnergy, toDisplayEnergy, unitLabel } from '../lib/units'
 import { useScanStore } from '../stores/scanStore'
 
@@ -22,7 +22,7 @@ export function Detail() {
   const upload = useUploadPhoto()
   const pending = useScanStore((s) => s.pendingUpload)
   const setPending = useScanStore((s) => s.setPendingUpload)
-  const photo = usePhotoUrl(meal.data, settings.photo_retention_days)
+  const photo = usePhotoUrl(meal.data)
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   const back = () => navigate('/history', { replace: true })
@@ -41,8 +41,6 @@ export function Detail() {
 
   const m = meal.data
   const units = settings.units
-  const photoExpired =
-    m.source === 'photo' && !m.photo_path && !withinRetention(m.created_at, settings.photo_retention_days)
   const needsRetry = pending?.mealId === m.id && !m.photo_path
 
   return (
@@ -62,11 +60,6 @@ export function Detail() {
       <div className="min-h-0 flex-1 overflow-auto pb-6">
         {photo.data && (
           <img src={photo.data} alt={m.label} className="mb-5 mt-1 aspect-square w-full rounded-[20px] object-cover" />
-        )}
-        {photoExpired && (
-          <p className="mb-5 rounded-[14px] bg-surface p-3 text-center text-xs text-text-mute">
-            Photo removed after {settings.photo_retention_days} days
-          </p>
         )}
         {needsRetry && pending && (
           <div role="alert" className="mb-5 rounded-[14px] border border-warm/30 bg-warm/10 p-3 text-center text-xs text-warm">

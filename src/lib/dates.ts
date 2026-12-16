@@ -59,8 +59,3 @@ export function longWhen(iso: string, now = new Date()): string {
 export function utcToday(now = new Date()): string {
   return now.toISOString().slice(0, 10)
 }
-
-/** Is the photo still inside its retention window? */
-export function withinRetention(createdAt: string, days: number, now = new Date()): boolean {
-  return now.getTime() - new Date(createdAt).getTime() <= days * 86_400_000
-}

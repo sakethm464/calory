@@ -1,4 +1,4 @@
-import type { Ingredient, Macros } from '../../supabase/functions/_shared/scanSchema'
+import type { Ingredient, Macros } from '../../functions/shared/scanSchema'
 
 export type { Ingredient, Macros }
 export type MealSource = 'photo' | 'manual'
@@ -27,9 +27,7 @@ export type MealPatch = Partial<
 
 export interface Settings {
   units: Units
-  photo_retention_days: number
 }
 
-export const DEFAULT_SETTINGS: Settings = { units: 'kcal', photo_retention_days: 7 }
-export const RETENTION_OPTIONS = [1, 3, 7, 30] as const
+export const DEFAULT_SETTINGS: Settings = { units: 'kcal' }
 export const DAILY_SCAN_LIMIT = 50

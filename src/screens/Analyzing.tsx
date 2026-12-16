@@ -7,7 +7,7 @@ const MESSAGES: Record<ScanError['code'], string> = {
   user_cap: "You've used all of today's scans. Enter this meal manually, or try again tomorrow.",
   ai_quota: 'AI quota exceeded. Try again tomorrow or enter this meal manually.',
   unavailable: 'Service temporarily unavailable. Try again later.',
-  unauthorized: 'Your session expired. Sign in again from Settings — your photo is kept here for now.',
+  unauthorized: 'Your session expired. Restart the app to sign in again.',
   network: "Can't reach the server. Check your connection.",
   too_large: 'That photo is too large to scan.',
   bad_request: "Couldn't send that photo.",

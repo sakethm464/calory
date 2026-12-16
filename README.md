@@ -1,56 +1,57 @@
 # Calory
 
 Mobile-first PWA: photo of a meal → calorie estimate → searchable history.
-React + Vite + TypeScript · Tailwind v4 · Zustand + TanStack Query · Supabase (Auth, Postgres, Storage, Edge Functions) · Gemini Flash.
+React + Vite + TypeScript · Tailwind v4 · Zustand + TanStack Query · Neon (Auth, Postgres + Data API, Object Storage, Functions) · Gemini Flash.
 
-Docs: [architecture](docs/architecture.md) · [frontend](docs/frontend.md) · [backend](docs/backend.md) · [plan & assumptions](docs/assumptions-and-plan.md)
+Docs: [backend](docs/backend.md) · [architecture](docs/architecture.md) · [frontend](docs/frontend.md) · [plan & assumptions](docs/assumptions-and-plan.md)
 
 ## Run locally
 
 ```sh
 npm install
-cp .env.example .env.local     # fill in the Supabase URL + anon key
+neon link && neon env pull      # writes Neon variables to the git-ignored .env.local
 npm run dev
 ```
 
-The app is gated behind PWA install. On a laptop, add `VITE_SKIP_INSTALL_GATE=true` to `.env.local` (dev builds only).
-
-Scripts: `dev` · `build` · `lint` · `test` · `preview`
-
-## Supabase
+Add the client values to `.env.local`. All three are public and end up in the bundle:
 
 ```sh
-supabase start                         # local stack (needs Docker); applies supabase/migrations
-supabase status -o env                 # API_URL / ANON_KEY / SERVICE_ROLE_KEY for .env.local
-supabase secrets set GOOGLE_API_KEY=…  # Gemini key — lives ONLY in the function env, never in the client
-supabase functions deploy scan
-supabase functions deploy prune-photos
+# The branch base URL with NO username or password. The build fails if it has one.
+VITE_NEON_DATABASE_URL=https://ep-<endpoint>.<region>.aws.neon.tech/neondb
+VITE_SCAN_URL=     # neon functions get scan
+VITE_PHOTOS_URL=   # neon functions get photos
 ```
 
-Optional function env: `GEMINI_MODEL` (default `gemini-2.5-flash` — verify it is current), `SCAN_DAILY_LIMIT` (50), `ALLOWED_ORIGIN` (default `*`; set to the app origin in production).
+The app is gated behind PWA install. On a laptop, set `VITE_SKIP_INSTALL_GATE=true` (dev builds only). Signing in is required.
 
-Anonymous sign-ins must be enabled (`supabase/config.toml` does this locally; enable them in the dashboard for a hosted project).
+Scripts: `dev` · `build` · `lint` · `test` · `typecheck:functions` · `test:rls` · `migrate` · `preview`
+
+## Backend
+
+`neon.ts` declares Auth, the Data API, the `meal-photos` bucket and the `scan` and `photos` Functions.
+
+```sh
+npm run migrate                      # apply migrations/*.sql
+neon deploy --env .env.local         # apply neon.ts and deploy the Functions
+```
+
+`GOOGLE_API_KEY` (Gemini) must be set **in the shell** running `neon deploy`. Do not put it in a file.
+
+```powershell
+$env:GOOGLE_API_KEY = Read-Host "Gemini key"; neon deploy --env .env.local
+```
+
+Set `ALLOWED_ORIGIN` the same way to the app's origin in production (default `*`), and add that origin to Neon Auth: `neon neon-auth domain add https://…`.
 
 ### Tests
 
-- `npm test` — unit tests (always run).
-- RLS tests (`supabase/tests/rls.test.ts`) run only when `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` are set; CI starts a local stack and sets them.
+- `npm test` — unit tests.
+- `npm run test:rls` — access-control tests against the linked Neon branch. Creates two throwaway users and deletes them afterwards. Not run in CI.
 
-### Scheduling prune-photos
+## Known limits
 
-Call the function nightly with the service-role key (it rejects anything else). It deletes expired photos and also orphaned uploads (photos uploaded at capture that never got saved as a meal, after 3 days). With `pg_cron` + `pg_net`:
+- Photos are kept until the meal is deleted or data is wiped. There is no scheduled cleanup, so a photo from a capture that was abandoned by closing the app stays in storage until a wipe.
 
-```sql
-select cron.schedule('prune-photos', '0 3 * * *', $$
-  select net.http_post(
-    url := 'https://<project-ref>.supabase.co/functions/v1/prune-photos',
-    headers := jsonb_build_object('Authorization', 'Bearer ' || '<service-role-key>')
-  );
-$$);
-```
+## Deploy the app
 
-(Store the key in Vault rather than inline for a real deployment.)
-
-## Deploy
-
-Static Vite build (`npm run build` → `dist/`). Host needs an SPA fallback to `/index.html` (Cloudflare Pages and Vercel both do this by default for Vite). Hosting choice is still open — see the plan doc.
+Static Vite build (`npm run build` → `dist/`). The host needs an SPA fallback to `/index.html`. Hosting choice is still open.

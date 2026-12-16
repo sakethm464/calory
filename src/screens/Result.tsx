@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { sanityFlags } from '../../supabase/functions/_shared/scanSchema'
+import { sanityFlags } from '../../functions/shared/scanSchema'
 import { ConfidenceStars } from '../components/ConfidenceStars'
 import { IngredientChips } from '../components/IngredientEditor'
 import { InlineEdit } from '../components/InlineEdit'
@@ -25,8 +25,8 @@ export function Result() {
   // After a reload the in-memory blob is gone; the uploaded photo is shown via a signed URL.
   const resumedThumb = useQuery({
     queryKey: queryKeys.photoUrl(photoPath ?? ''),
-    queryFn: () => signedPhotoUrl(photoPath!),
-    enabled: !thumbUrl && !!photoPath,
+    queryFn: () => signedPhotoUrl(draft!.mealId),
+    enabled: !thumbUrl && !!photoPath && !!draft,
   })
 
   if (!draft) return <Navigate to="/photo" replace />

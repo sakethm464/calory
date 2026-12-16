@@ -1,11 +1,26 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+
+// Everything VITE_* is baked into the public bundle, so refuse a connection string that
+// carries a username or password.
+const noDbCredentials: Plugin = {
+  name: 'no-db-credentials',
+  config(_config, { mode }) {
+    const value = loadEnv(mode, process.cwd()).VITE_NEON_DATABASE_URL
+    if (!value) return
+    const url = new URL(value)
+    if (url.protocol !== 'https:' || url.username || url.password) {
+      throw new Error('VITE_NEON_DATABASE_URL must be an https URL with no username or password')
+    }
+  },
+}
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
+    noDbCredentials,
     react(),
     tailwindcss(),
     VitePWA({
@@ -31,10 +46,10 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
-        // Supabase traffic is never cached (docs/frontend.md → PWA shell & offline).
+        // Neon traffic is never cached (docs/frontend.md → PWA shell & offline).
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.hostname.endsWith('.supabase.co'),
+            urlPattern: ({ url }) => url.hostname.endsWith('.neon.tech'),
             handler: 'NetworkOnly',
           },
         ],

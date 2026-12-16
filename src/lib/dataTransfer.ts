@@ -1,14 +1,14 @@
 // Export / import / wipe (docs/backend.md → Export format). Everything runs under the caller's
 // user id; RLS means the file's own `user_id` claims are ignored.
-import { photoPath } from './api'
+import { uploadPhoto } from './api'
 import { EXPORT_MEAL_CAP, SCHEMA_VERSION, type ParsedImport } from './importFile'
 import { blobToBase64 } from './image/preprocess'
-import { supabase } from './supabase'
+import { callFunction, neon } from './neon'
 import type { Meal, Settings } from '../types/meal'
 
 // ------------------------------------------------------------------ export
 export async function buildExport(userId: string, settings: Settings, signal?: AbortSignal) {
-  const { data, error } = await supabase
+  const { data, error } = await neon
     .from('meals')
     .select('*')
     .order('created_at', { ascending: false })
@@ -19,8 +19,9 @@ export async function buildExport(userId: string, settings: Settings, signal?: A
   for (const m of meals) {
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
     if (!m.photo_path) continue
-    const { data: blob } = await supabase.storage.from('meal-photos').download(m.photo_path)
-    if (blob) photos[`${m.id}.jpg`] = await blobToBase64(blob)
+    const res = await callFunction('photos', `${m.id}?raw=1`, { signal })
+    if (res.ok) photos[`${m.id}.jpg`] = await blobToBase64(await res.blob())
+    else if (res.status !== 404) throw new Error('photo export failed')
   }
   return {
     schema_version: SCHEMA_VERSION,
@@ -45,17 +46,11 @@ export function downloadJson(obj: unknown, filename: string) {
 // ------------------------------------------------------------------ wipe
 /** Deletes meals, photos and settings. Deliberately keeps scan_counters (wipe must not reset the cap). */
 export async function wipeAll(userId: string): Promise<void> {
-  const bucket = supabase.storage.from('meal-photos')
-  for (;;) {
-    const { data, error } = await bucket.list(userId, { limit: 100 })
-    if (error) throw error
-    if (!data || data.length === 0) break
-    const { error: rmError } = await bucket.remove(data.map((o) => `${userId}/${o.name}`))
-    if (rmError) throw rmError
-  }
-  const { error: mealsError } = await supabase.from('meals').delete().eq('user_id', userId)
+  const res = await callFunction('photos', '', { method: 'DELETE' })
+  if (!res.ok) throw new Error('photo wipe failed')
+  const { error: mealsError } = await neon.from('meals').delete().eq('user_id', userId)
   if (mealsError) throw mealsError
-  const { error: settingsError } = await supabase.from('user_settings').delete().eq('user_id', userId)
+  const { error: settingsError } = await neon.from('user_settings').delete().eq('user_id', userId)
   if (settingsError) throw settingsError
 }
 
@@ -76,17 +71,17 @@ export async function importAll(userId: string, data: ParsedImport, mode: 'merge
     photo_path: null as string | null,
   }))
 
-  const { error } = await supabase.from('meals').upsert(rows, { onConflict: 'id' })
+  const { error } = await neon.from('meals').upsert(rows, { onConflict: 'id' })
   if (error) {
     // Likely an id owned by another user (RLS). Retry per row, giving colliding rows a new id (Q24).
     for (const row of rows) {
-      const first = await supabase.from('meals').upsert(row, { onConflict: 'id' })
+      const first = await neon.from('meals').upsert(row, { onConflict: 'id' })
       if (!first.error) {
         idMap.set(row.id, row.id)
         continue
       }
       const fresh = crypto.randomUUID()
-      const retry = await supabase.from('meals').insert({ ...row, id: fresh })
+      const retry = await neon.from('meals').insert({ ...row, id: fresh })
       if (retry.error) throw retry.error
       idMap.set(row.id, fresh)
     }
@@ -101,19 +96,14 @@ export async function importAll(userId: string, data: ParsedImport, mode: 'merge
     try {
       const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
       if (bytes.length > 2 * 1024 * 1024) throw new Error('too large')
-      const path = photoPath(userId, id)
-      const up = await supabase.storage
-        .from('meal-photos')
-        .upload(path, new Blob([bytes], { type: 'image/jpeg' }), { contentType: 'image/jpeg', upsert: true })
-      if (up.error) throw up.error
-      await supabase.from('meals').update({ photo_path: path }).eq('id', id)
+      await uploadPhoto(id, new Blob([bytes], { type: 'image/jpeg' }))
     } catch {
       photosFailed++
     }
   }
 
   if (data.settings && Object.keys(data.settings).length) {
-    await supabase.from('user_settings').upsert({ user_id: userId, ...data.settings })
+    await neon.from('user_settings').upsert({ user_id: userId, ...data.settings })
   }
 
   const regenerated = [...idMap].filter(([a, b]) => a !== b).length

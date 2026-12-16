@@ -6,13 +6,13 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import * as api from '../lib/api'
-import { ensureSession, type SessionInfo } from '../lib/auth'
-import { utcToday, withinRetention } from '../lib/dates'
+import { getSession, type SessionInfo } from '../lib/auth'
+import { utcToday } from '../lib/dates'
 import { queryKeys, type MealFilters } from '../lib/queryKeys'
 import { DEFAULT_SETTINGS, type Meal, type MealPatch, type Settings } from '../types/meal'
 
 export function useSession() {
-  return useQuery<SessionInfo>({ queryKey: queryKeys.session, queryFn: ensureSession, staleTime: Infinity })
+  return useQuery<SessionInfo | null>({ queryKey: queryKeys.session, queryFn: getSession, staleTime: Infinity })
 }
 
 /** Throws if used before the session gate has resolved (App guarantees it has). */
@@ -72,9 +72,8 @@ export function useSaveMeal() {
 
 export function useUploadPhoto() {
   const qc = useQueryClient()
-  const userId = useUserId()
   return useMutation({
-    mutationFn: ({ mealId, blob }: { mealId: string; blob: Blob }) => api.uploadPhoto(userId, mealId, blob),
+    mutationFn: ({ mealId, blob }: { mealId: string; blob: Blob }) => api.uploadPhoto(mealId, blob),
     onSuccess: (_p, v) => {
       qc.invalidateQueries({ queryKey: queryKeys.meal(v.mealId) })
       qc.invalidateQueries({ queryKey: queryKeys.meals() })
@@ -111,14 +110,13 @@ export function useDeleteMeal() {
   })
 }
 
-/** Signed URL for a private photo, only while inside the retention window. */
-export function usePhotoUrl(meal: Pick<Meal, 'photo_path' | 'created_at'> | undefined, retentionDays: number) {
+/** Signed URL for a private photo. */
+export function usePhotoUrl(meal: Pick<Meal, 'id' | 'photo_path'> | undefined) {
   const path = meal?.photo_path
-  const live = !!path && !!meal && withinRetention(meal.created_at, retentionDays)
   return useQuery({
     queryKey: queryKeys.photoUrl(path ?? ''),
-    queryFn: () => api.signedPhotoUrl(path!),
-    enabled: live,
+    queryFn: () => api.signedPhotoUrl(meal!.id),
+    enabled: !!path,
     staleTime: 50 * 60 * 1000,
   })
 }

@@ -4,7 +4,6 @@ const api = vi.hoisted(() => ({
   uploadPhotoObject: vi.fn(),
   removePhotoObject: vi.fn(),
   scanPhoto: vi.fn(),
-  photoPath: (u: string, m: string) => `${u}/${m}.jpg`,
   ScanError: class ScanError extends Error {
     code: string
     constructor(code: string) {
@@ -26,7 +25,7 @@ const flush = () => new Promise((r) => setTimeout(r, 0))
 beforeEach(async () => {
   await useScanStore.getState().discard()
   vi.clearAllMocks()
-  api.uploadPhotoObject.mockImplementation(async (u: string, m: string) => `${u}/${m}.jpg`)
+  api.uploadPhotoObject.mockImplementation(async (m: string) => `u1/${m}.jpg`)
   api.removePhotoObject.mockResolvedValue(undefined)
 })
 
@@ -34,7 +33,7 @@ describe('upload at capture', () => {
   it('uploads right after capture under {user}/{meal}.jpg', async () => {
     useScanStore.getState().setPhoto(blob, 'u1')
     const { mealId } = useScanStore.getState()
-    expect(api.uploadPhotoObject).toHaveBeenCalledWith('u1', mealId, blob)
+    expect(api.uploadPhotoObject).toHaveBeenCalledWith(mealId, blob)
     await useScanStore.getState().uploadPromise
     expect(useScanStore.getState()).toMatchObject({ upload: 'done', photoPath: `u1/${mealId}.jpg` })
   })
@@ -80,7 +79,7 @@ describe('cleanup', () => {
     const { mealId } = useScanStore.getState()
     await useScanStore.getState().discard()
     await flush()
-    expect(api.removePhotoObject).toHaveBeenCalledWith(`u1/${mealId}.jpg`)
+    expect(api.removePhotoObject).toHaveBeenCalledWith(mealId)
     expect(useScanStore.getState()).toMatchObject({ mealId: null, draft: null, blob: null })
   })
 
@@ -89,7 +88,7 @@ describe('cleanup', () => {
     const first = useScanStore.getState().mealId
     useScanStore.getState().setPhoto(blob, 'u1')
     await flush()
-    expect(api.removePhotoObject).toHaveBeenCalledWith(`u1/${first}.jpg`)
+    expect(api.removePhotoObject).toHaveBeenCalledWith(first)
     expect(useScanStore.getState().mealId).not.toBe(first)
   })
 

@@ -1,3 +1,5 @@
+> **Note:** the backend is now Neon, not Supabase. Signing in is required (no guest accounts) and photos are not auto-deleted. Where this document differs, [backend.md](backend.md) is current.
+
 # Calory — Architecture
 
 High-level shape of the system, the stack, and the build plan. Details live in `frontend.md` and `backend.md`.
