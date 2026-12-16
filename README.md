@@ -41,6 +41,8 @@ neon deploy --env .env.local         # apply neon.ts and deploy the Functions
 $env:GOOGLE_API_KEY = Read-Host "Gemini key"; neon deploy --env .env.local
 ```
 
+The scan model defaults to `gemini-3.8-flash`. To use another, set `GEMINI_MODEL` in the same shell before deploying. Deploying without it goes back to the default.
+
 Set `ALLOWED_ORIGIN` the same way to the app's origin in production (default `*`), and add that origin to Neon Auth: `neon neon-auth domain add https://…`.
 
 ### Tests

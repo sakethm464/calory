@@ -17,6 +17,8 @@ export default defineConfig({
       env: {
         // Read from the environment of whoever runs `neon deploy`. Never write it into a file.
         GOOGLE_API_KEY: { value: process.env.GOOGLE_API_KEY, required: true },
+        // Optional override, also read from the deploying shell. Unset: functions/scan.ts picks the default.
+        GEMINI_MODEL: { value: process.env.GEMINI_MODEL, required: false },
         ALLOWED_ORIGIN,
       },
     },

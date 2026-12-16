@@ -8,7 +8,7 @@ import { scanResultSchema, type ScanErrorCode } from './shared/scanSchema.ts'
 
 const DAILY_LIMIT = Number(process.env.SCAN_DAILY_LIMIT || '50')
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash'
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash'
 const GEMINI_TIMEOUT_MS = 20_000
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 5 })

@@ -8,7 +8,7 @@ Everything that lives off the phone: Neon (auth, Postgres, object storage, funct
 | --- | --- | --- |
 | Neon Auth | Email + password accounts. No anonymous accounts; signing in is required | `src/lib/auth.ts` |
 | Data API | The client reads and writes its own rows; RLS enforces ownership | `src/lib/api.ts`, `migrations/` |
-| `scan` Function | Verifies the user, applies the 50/day cap, calls Gemini. Holds `GOOGLE_API_KEY` | `functions/scan.ts` |
+| `scan` Function | Verifies the user, applies the 50/day cap, calls Gemini. Holds `GOOGLE_API_KEY`; model set by `GEMINI_MODEL` | `functions/scan.ts` |
 | `photos` Function | Upload, view, delete and wipe the caller's photos | `functions/photos.ts` |
 | `meal-photos` bucket | Private. One JPEG per meal at `{user_id}/{meal_id}.jpg` | `neon.ts` |
 
@@ -27,7 +27,7 @@ Everything that lives off the phone: Neon (auth, Postgres, object storage, funct
 
 1. Client sends the preprocessed JPEG (base64, max 2 MB) with its token.
 2. `scan` verifies the token and increments the daily counter (429 at the cap).
-3. Gemini is called; the response is validated against `functions/shared/scanSchema.ts`.
+3. Gemini is called (`GEMINI_MODEL`, default `gemini-3.8-flash`); the response is validated against `functions/shared/scanSchema.ts`.
 
 ## Retention
 
