@@ -10,7 +10,7 @@ import {
 
 type Tab = 'ios' | 'android' | 'desktop'
 
-const APP_URL = import.meta.env.VITE_APP_URL || 'https://calory.app'
+const APP_URL = 'https://trackcalory.vercel.app'
 
 const STEPS: Record<Tab, { title: string; body: string }[]> = {
   ios: [
