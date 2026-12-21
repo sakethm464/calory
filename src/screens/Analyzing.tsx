@@ -1,4 +1,5 @@
 import { Navigate, useNavigate } from 'react-router-dom'
+import { TopBar } from '../components/ui'
 import { useSession } from '../hooks/data'
 import type { ScanError } from '../lib/api'
 import { useScanStore } from '../stores/scanStore'
@@ -34,27 +35,24 @@ export function Analyzing() {
 
   const failed = status === 'error'
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-7 p-5">
-      <div className="relative h-[180px] w-[180px] overflow-hidden rounded-3xl bg-surface shadow-[0_20px_50px_-15px_rgba(0,0,0,0.6)]">
+    <div className="screen-pad mx-auto flex min-h-dvh max-w-md flex-col pb-[max(env(safe-area-inset-bottom),24px)]">
+      <TopBar title={failed ? 'Scan failed' : 'Scanning meal'} />
+      <div className={`relative mx-auto mt-3 aspect-square w-full shrink-0 ${failed ? 'max-w-[36dvh]' : 'max-w-[50dvh]'} overflow-hidden rounded-[16px] bg-tint`}>
         {thumbUrl && <img src={thumbUrl} alt="Your meal" className="h-full w-full object-cover" />}
-        {!failed && (
-          <div className="animate-scan-sweep absolute inset-x-0 h-1 bg-pink shadow-[0_0_20px_#ec4899,0_0_40px_#ec4899]" />
-        )}
+        {!failed && <div className="animate-scan-sweep absolute inset-x-0 h-[3px] bg-white shadow-[0_0_16px_#fff]" />}
       </div>
 
       {failed ? (
-        <div role="alert" className="flex max-w-xs flex-col items-center gap-5 text-center">
-          <div>
-            <h2 className="mb-2 font-headline text-[22px] font-bold tracking-tight">Couldn't scan that</h2>
-            <p className="text-[13px] leading-relaxed text-text-dim">{MESSAGES[error ?? 'ai_failed']}</p>
-          </div>
-          <div className="flex flex-wrap justify-center gap-2.5">
+        <div role="alert" className="flex flex-1 flex-col pt-6">
+          <h1 className="mb-2 font-headline text-2xl font-bold tracking-tight">Couldn't scan that</h1>
+          <p className="mb-6 text-sm leading-relaxed text-text-dim">{MESSAGES[error ?? 'ai_failed']}</p>
+          <div className="mt-auto flex flex-col gap-2.5">
             {error !== 'user_cap' && error !== 'ai_quota' && (
               <button className="btn btn-primary" onClick={() => void startScan()}>
                 Retry
               </button>
             )}
-            <button className="btn btn-outline" onClick={manual}>
+            <button className="btn btn-tint" onClick={manual}>
               Enter manually
             </button>
             <button className="btn btn-ghost" onClick={leave}>
@@ -63,15 +61,19 @@ export function Analyzing() {
           </div>
         </div>
       ) : (
-        <>
-          <div className="text-center" role="status">
-            <h2 className="mb-2 font-headline text-[22px] font-bold tracking-tight">Reading the plate…</h2>
-            <p className="text-[13px] text-text-dim">Estimating calories, labelling the dish</p>
+        <div className="flex flex-1 flex-col pt-6">
+          <div role="status">
+            <div className="eyebrow">Photo estimate</div>
+            <h1 className="mb-2 mt-2 font-headline text-2xl font-bold tracking-tight">Reading the plate…</h1>
+            <p className="text-sm text-text-dim">Estimating calories, labelling the dish</p>
           </div>
-          <button className="btn btn-outline mt-5" onClick={leave}>
+          <div className="mt-6 h-1 overflow-hidden rounded-full bg-tint" aria-hidden>
+            <div className="animate-load-slide h-full w-2/5 rounded-full bg-pink" />
+          </div>
+          <button className="btn btn-tint mt-auto w-full" onClick={leave}>
             Cancel
           </button>
-        </>
+        </div>
       )}
     </div>
   )

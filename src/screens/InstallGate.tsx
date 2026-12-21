@@ -1,5 +1,6 @@
 import { QRCodeSVG } from 'qrcode.react'
 import { useState, useSyncExternalStore } from 'react'
+import { Brand, Icon, IconTile, Segmented } from '../components/ui'
 import {
   detectPlatform,
   gateVariant,
@@ -9,6 +10,12 @@ import {
 } from '../lib/platform'
 
 type Tab = 'ios' | 'android' | 'desktop'
+
+const TABS = [
+  { id: 'ios', label: 'iPhone' },
+  { id: 'android', label: 'Android' },
+  { id: 'desktop', label: 'Desktop' },
+] as const
 
 const APP_URL = 'https://trackcalory.vercel.app'
 
@@ -28,25 +35,17 @@ const STEPS: Record<Tab, { title: string; body: string }[]> = {
     { title: 'Open Calory from your Home Screen', body: 'Allow camera access on the first scan and you\'re set.' },
   ],
   desktop: [
-    { title: 'Scan the code with your phone', body: "Point your phone's camera at the QR code below." },
+    { title: 'Scan the code with your phone', body: "Point your phone's camera at the QR code on this page." },
     { title: 'Follow the iOS or Android steps', body: 'Calory installs from your phone\'s browser — pick the matching tab.' },
     { title: 'Open Calory from your Home Screen', body: 'The app only runs once installed.' },
   ],
-}
-
-function Brand({ size }: { size: string }) {
-  return (
-    <div className={`font-headline font-bold tracking-tight ${size}`}>
-      <span className="text-pink">Cal</span>ory
-    </div>
-  )
 }
 
 function CopyLink() {
   const [copied, setCopied] = useState(false)
   return (
     <button
-      className="btn btn-outline"
+      className="btn btn-primary w-full"
       onClick={async () => {
         await navigator.clipboard?.writeText(window.location.href).catch(() => undefined)
         setCopied(true)
@@ -67,104 +66,124 @@ export function InstallGate() {
   if (variant === 'in-app' || variant === 'ios-other-browser') {
     const where = variant === 'in-app' ? 'Safari or Chrome' : 'Safari'
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-5 px-8 text-center">
-        <Brand size="text-5xl" />
-        <h1 className="font-headline text-2xl font-bold tracking-tight">Open this page in {where} to install</h1>
-        <p className="max-w-xs text-sm leading-relaxed text-text-dim">
-          {variant === 'in-app'
-            ? `Tap the ⋯ menu → Open in ${where}.`
-            : "Chrome and Firefox on iPhone can't add apps to the Home Screen."}
-        </p>
+      <div className="screen-pad mx-auto flex min-h-dvh max-w-md flex-col pb-[max(env(safe-area-inset-bottom),24px)]">
+        <Brand className="flex min-h-12 items-center justify-center text-lg" />
+        <div className="flex flex-1 flex-col justify-center pb-10">
+          <IconTile name="download" className="h-14 w-14" />
+          <div className="eyebrow mt-6">One quick step</div>
+          <h1 className="mt-2 font-headline text-[28px] font-bold leading-[1.2] tracking-tight">
+            Open this page in {where} to install
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-text-dim">
+            {variant === 'in-app'
+              ? `Tap the ⋯ menu → Open in ${where}.`
+              : "Chrome and Firefox on iPhone can't add apps to the Home Screen."}
+          </p>
+        </div>
         <CopyLink />
       </div>
     )
   }
 
   return (
-    <div className="relative min-h-dvh overflow-hidden px-6 py-10 lg:px-[72px] lg:py-14">
-      <div className="relative z-10 mx-auto grid max-w-[1100px] items-center gap-12 lg:grid-cols-[1fr_320px] lg:gap-[72px]">
+    <div className="screen-pad mx-auto min-h-dvh max-w-md pb-10 lg:flex lg:max-w-[1040px] lg:flex-col lg:justify-center lg:py-12">
+      <div className="items-center gap-20 lg:grid lg:grid-cols-[1fr_300px]">
         <div>
-          <Brand size="mb-9 text-[32px]" />
-          <h1 className="mb-5 font-headline text-[40px] font-extrabold leading-[1.05] tracking-[-0.03em] lg:text-[54px]">
+          <Brand className="flex min-h-12 items-center justify-center text-lg lg:justify-start lg:text-2xl" />
+          <div className="eyebrow mt-6">Made for your everyday</div>
+          <h1 className="mt-2 font-headline text-[32px] font-bold leading-[1.15] tracking-tight lg:text-5xl">
             Calory lives
             <br />
-            on your <span className="text-calorie-grad !bg-none text-pink">phone.</span>
+            on your phone
           </h1>
-          <p className="mb-9 max-w-[520px] text-[17px] leading-relaxed text-text-dim">
+          <p className="mb-6 mt-3 max-w-[480px] text-sm leading-relaxed text-text-dim lg:text-base">
             Snap a meal, get calories in seconds. Calory is a Progressive Web App — no app store, no download, no
             tracking. Install it once and it launches like any other app.
           </p>
 
-          <div className="mb-7 inline-flex rounded-xl border border-border bg-surface p-1" role="tablist">
-            {(
-              [
-                ['ios', 'iOS · Safari'],
-                ['android', 'Android · Chrome'],
-                ['desktop', 'Desktop'],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                role="tab"
-                aria-selected={tab === id}
-                onClick={() => setTab(id)}
-                className={`rounded-[9px] px-4 py-2 font-headline text-[13px] font-semibold ${
-                  tab === id ? 'bg-pink-grad text-white shadow-[0_4px_14px_-4px_rgba(236,72,153,0.5)]' : 'text-text-dim'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
           {tab === 'android' && canPrompt && (
-            <button className="btn btn-primary mb-5 w-full sm:w-auto" onClick={() => void promptInstall()}>
+            <button className="btn btn-primary mb-5 w-full" onClick={() => void promptInstall()}>
               Install Calory
             </button>
           )}
 
-          <ol className="flex flex-col gap-[18px]">
+          <Segmented label="Your device" options={TABS} value={tab} onChange={setTab} />
+
+          <ol className="mt-4 flex flex-col gap-2.5">
             {STEPS[tab].map((s, i) => (
-              <li key={s.title} className="flex items-start gap-[18px] rounded-2xl border border-border bg-surface px-5 py-[18px]">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-pink-grad font-headline text-sm font-bold">
+              <li
+                key={s.title}
+                className={`flex items-start gap-3.5 rounded-card p-4 ${i === 0 ? 'bg-tint' : 'bg-surface shadow-card'}`}
+              >
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] font-headline text-[13px] font-semibold ${
+                    i === 0 ? 'bg-pink text-white' : 'bg-tint text-pink'
+                  }`}
+                >
                   {i + 1}
                 </span>
                 <div>
-                  <h2 className="mb-1 mt-1 font-headline text-[15px] font-semibold">{s.title}</h2>
-                  <p className="text-[13px] leading-relaxed text-text-dim">{s.body}</p>
+                  <h2 className="font-headline text-sm font-semibold">{s.title}</h2>
+                  <p className="mt-1 text-[13px] leading-relaxed text-text-dim">{s.body}</p>
                 </div>
               </li>
             ))}
           </ol>
 
           {!platform.isMobile && (
-            <div className="mt-8 flex items-center gap-5 rounded-2xl border border-pink/25 bg-pink/10 px-6 py-5">
-              <div className="rounded-xl bg-white p-2">
-                <QRCodeSVG value={APP_URL} size={86} bgColor="#ffffff" fgColor="#130720" />
+            <div className="mt-4 flex items-center gap-5 rounded-card bg-ink p-5 text-white">
+              <div className="rounded-[10px] bg-white p-2">
+                <QRCodeSVG value={APP_URL} size={92} bgColor="#ffffff" fgColor="#21202a" title="Link to Calory" />
               </div>
               <div>
-                <div className="mb-1 font-headline text-base font-bold">Faster: scan to install</div>
-                <div className="text-[13px] leading-normal text-text-dim">
-                  Point your phone's camera at the code — opens Calory in your mobile browser.
-                </div>
+                <div className="font-headline text-[15px] font-semibold">Faster: scan to install</div>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-white/75">
+                  Point your phone's camera at the code to open Calory in your mobile browser.
+                </p>
               </div>
             </div>
           )}
 
-          <p className="mt-6 text-xs text-text-mute">Already installed? Open Calory from your Home Screen.</p>
+          <p className="mt-5 text-xs text-text-mute">Already installed? Open Calory from your Home Screen.</p>
         </div>
 
-        <div className="relative hidden justify-center lg:flex">
-          <div className="relative h-[580px] w-[280px] rounded-[42px] bg-[#0a0410] p-2.5 shadow-[0_30px_80px_-20px_rgba(236,72,153,0.4)]">
-            <div className="absolute left-1/2 top-[18px] z-10 h-[26px] w-[90px] -translate-x-1/2 rounded-2xl bg-black" />
-            <div className="absolute -right-2.5 top-10 z-20 rotate-[8deg] rounded-full bg-white px-3 py-1.5 font-headline text-[11px] font-bold text-bg">
-              Install on this ↓
+        <PhonePreview />
+      </div>
+    </div>
+  )
+}
+
+/** Decorative desktop-only illustration of the review screen. */
+function PhonePreview() {
+  return (
+    <div aria-hidden className="hidden rounded-[36px] bg-ink p-2.5 shadow-[0_30px_60px_-25px_rgba(33,32,42,0.45)] lg:block">
+      <div className="rounded-[27px] bg-bg px-4 pb-6 pt-5">
+        <div className="text-center font-headline text-[13px] font-semibold">Review meal</div>
+        <div className="mt-4 flex h-36 items-center justify-center rounded-card bg-tint text-pink">
+          <Icon name="camera" size={40} />
+        </div>
+        <div className="mt-2.5 flex items-baseline justify-between rounded-card bg-tint p-3.5">
+          <span className="font-headline text-[28px] font-bold leading-none tracking-tight">447</span>
+          <span className="text-xs text-pink">kcal</span>
+        </div>
+        <div className="mt-3">
+          {[
+            ['Chicken breast', '113 g', '187'],
+            ['White rice', '158 g', '205'],
+            ['Broccoli', '156 g', '55'],
+          ].map(([name, grams, kcal]) => (
+            <div key={name} className="flex items-center gap-2.5 border-b border-border-soft py-2.5 text-[13px]">
+              <IconTile name="meal" className="h-9 w-9" />
+              <div className="flex-1">
+                <div className="font-semibold">{name}</div>
+                <div className="text-[11px] text-text-mute">{grams}</div>
+              </div>
+              <span className="font-semibold">{kcal}</span>
             </div>
-            <div className="flex h-full w-full flex-col items-center justify-center rounded-[36px] bg-[radial-gradient(circle_at_50%_30%,rgba(236,72,153,0.3),transparent_60%)] bg-bg px-6">
-              <Brand size="text-[56px]" />
-              <div className="mt-2.5 text-sm text-text-dim">it's meals… with insight</div>
-            </div>
-          </div>
+          ))}
+        </div>
+        <div className="mt-8 rounded-field bg-pink py-3 text-center font-headline text-[13px] font-semibold text-white">
+          Save meal
         </div>
       </div>
     </div>

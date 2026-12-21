@@ -35,8 +35,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#130720',
-        theme_color: '#130720',
+        background_color: '#fffbfc',
+        theme_color: '#fffbfc',
         icons: [
           { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
@@ -45,6 +45,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Latin Inter only: the other subsets load on demand.
+        globPatterns: ['**/*.{js,css,html}', 'assets/inter-latin-wght-normal-*.woff2'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/neon-auth\//],
         // Neon traffic is never cached (docs/frontend.md → PWA shell & offline).

@@ -1,51 +1,31 @@
 @import 'tailwindcss';
 
-/* Design tokens — copied from the :root of design/calory-app-screens.html.
-   Utilities: bg-bg, bg-surface, text-text-dim, text-pink, font-headline, rounded-card, … */
+/* Design tokens: light surface, one strong pink, pale-pink panels, near-black ink.
+   Utilities: bg-bg, bg-tint, text-text-dim, text-pink, font-headline, rounded-card, … */
 @theme {
-  --color-bg: #130720;
-  --color-bg-2: #1c0d2b;
-  --color-surface: #251336;
-  --color-surface-2: #2e1942;
-  --color-surface-3: #3a2152;
-  --color-border: #3a2152;
-  --color-border-soft: rgb(255 255 255 / 0.06);
-  --color-text: #ffffff;
-  --color-text-dim: #c9b6dc;
-  --color-text-mute: #8e7aa2;
-  --color-pink: #ec4899;
-  --color-pink-2: #f43f5e;
-  --color-warm: #fbbf24;
-  --color-warm-2: #f59e0b;
-  --color-green: #34d399;
-  --color-red: #f87171;
+  --color-bg: #fffbfc;
+  --color-surface: #ffffff;
+  --color-tint: #fce7f0; /* pale-pink panels, selected rows, icon tiles */
+  --color-tint-2: #f7a8cb; /* selected segment on a tint track */
+  --color-ink: #21202a; /* dark cards and the camera screen */
+  --color-border: #ece6ea;
+  --color-border-soft: #f1ecef;
+  --color-text: #21202a;
+  --color-text-dim: #5d5965;
+  --color-text-mute: #706b78;
+  --color-pink: #d91c6b;
+  --color-warm: #8a4b00; /* text on cream */
+  --color-cream: #fff0d5;
+  --color-star: #f59a14;
+  --color-red: #c0262d;
 
-  --radius-card: 22px;
-  --radius-field: 14px;
+  --radius-card: 14px;
+  --radius-field: 12px;
 
-  --shadow-card:
-    0 20px 60px -20px rgb(236 72 153 / 0.25), 0 10px 30px -10px rgb(0 0 0 / 0.5);
+  --shadow-card: 0 1px 3px rgb(33 32 42 / 0.05), 0 4px 16px -6px rgb(33 32 42 / 0.08);
 
-  /* Headlines: SF Pro Rounded (ui-rounded resolves to it on Apple devices). */
-  --font-headline:
-    ui-rounded, 'SF Pro Rounded', 'SF Pro Display', -apple-system, BlinkMacSystemFont,
-    'Segoe UI', system-ui, sans-serif;
-  --font-body:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
-}
-
-/* Gradients from the design (no bg-image theme namespace in Tailwind v4). */
-@utility bg-pink-grad {
-  background-image: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);
-}
-@utility bg-calorie-grad {
-  background-image: linear-gradient(135deg, #fbbf24 0%, #f97316 100%);
-}
-@utility text-calorie-grad {
-  background-image: linear-gradient(135deg, #fbbf24 0%, #f97316 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
+  --font-headline: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
 }
 
 @layer base {
@@ -56,18 +36,21 @@
     margin: 0;
   }
   body {
-    background:
-      radial-gradient(ellipse 1200px 600px at 20% -10%, rgb(236 72 153 / 0.18), transparent 60%),
-      radial-gradient(ellipse 900px 500px at 90% 20%, rgb(244 63 94 / 0.12), transparent 60%),
-      radial-gradient(ellipse 1000px 700px at 50% 100%, rgb(139 92 246 / 0.1), transparent 60%),
-      var(--color-bg);
+    background: var(--color-bg);
     color: var(--color-text);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
   }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-pink);
+    outline-offset: 2px;
+  }
 }
 
-/* Page padding for non-camera screens: design's 22px gutter + device safe area. */
+/* Page padding for non-camera screens: 22px gutter + device safe area. */
 @utility screen-pad {
   padding-left: 22px;
   padding-right: 22px;
@@ -95,48 +78,61 @@
 @utility animate-sheet-up {
   animation: sheet-up 0.2s ease-out;
 }
+@keyframes load-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@utility animate-load-slide {
+  animation: load-slide 1.3s ease-in-out infinite;
+}
 
-/* Buttons / chips / fields — ported from design/calory-app-screens.html */
 @layer components {
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 14px 20px;
-    border-radius: 14px;
+    min-height: 48px;
+    padding: 12px 20px;
+    border-radius: 12px;
     font-family: var(--font-headline);
     font-weight: 600;
-    font-size: 15px;
+    font-size: 14px;
     border: 0;
-    cursor: pointer;
   }
   .btn:disabled {
     opacity: 0.5;
     cursor: default;
   }
   .btn-primary {
-    background-image: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);
+    background: var(--color-pink);
     color: #fff;
-    box-shadow: 0 8px 24px -8px rgb(236 72 153 / 0.6);
+  }
+  .btn-tint {
+    background: var(--color-tint);
+    color: var(--color-text);
   }
   .btn-ghost {
     background: transparent;
     color: var(--color-text-dim);
   }
   .btn-outline {
-    background: rgb(255 255 255 / 0.04);
-    color: #fff;
-    border: 1px solid rgb(255 255 255 / 0.1);
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
   }
   .btn-danger-outline {
     background: transparent;
     color: var(--color-red);
-    border: 1px solid rgb(248 113 113 / 0.3);
+    border: 1px solid rgb(192 38 45 / 0.3);
   }
   .btn-danger {
     background: var(--color-red);
-    color: #1a0a10;
+    color: #fff;
   }
   .chip {
     display: inline-flex;
@@ -146,24 +142,29 @@
     border-radius: 100px;
     font-size: 12px;
     font-weight: 500;
-    background: rgb(236 72 153 / 0.12);
-    color: var(--color-pink);
-    border: 1px solid rgb(236 72 153 / 0.2);
+    background: var(--color-tint);
+    color: var(--color-text);
   }
   .chip-add {
+    padding-left: 0;
     background: transparent;
-    color: var(--color-text-mute);
-    border: 1px dashed rgb(255 255 255 / 0.15);
+    color: var(--color-pink);
+    font-size: 13px;
   }
-  .field-label {
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--color-pink);
+  }
+  .section-title {
     display: block;
     margin-bottom: 8px;
     font-family: var(--font-headline);
     font-weight: 600;
-    font-size: 11px;
-    color: var(--color-text-mute);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    font-size: 14px;
+    color: var(--color-text);
   }
   .field {
     width: 100%;
@@ -171,7 +172,18 @@
     border: 1px solid var(--color-border);
     border-radius: 12px;
     padding: 12px 14px;
-    font-size: 14px;
-    color: #fff;
+    font-size: 16px; /* under 16px iOS zooms the page on focus */
+    color: var(--color-text);
+  }
+  .field::placeholder {
+    color: var(--color-text-mute);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-scan-sweep,
+  .animate-load-slide,
+  .animate-sheet-up {
+    animation: none;
   }
 }

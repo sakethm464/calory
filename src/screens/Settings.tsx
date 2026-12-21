@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ConfirmSheet, Sheet } from '../components/Sheet'
+import { Icon, IconTile, type IconName } from '../components/ui'
 import { useScanUsage, useSession, useSettings, useUpdateSettings } from '../hooks/data'
 import { signOut } from '../lib/auth'
 import {
@@ -15,52 +16,44 @@ import { DAILY_SCAN_LIMIT } from '../types/meal'
 import { useScanStore } from '../stores/scanStore'
 import { useUiStore } from '../stores/uiStore'
 
-const Chev = () => (
-  <svg className="text-text-mute" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-    <path d="M9 18l6-6-6-6" />
-  </svg>
-)
-
 function Group({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <>
-      <div className="px-1 pb-2 font-headline text-[11px] font-semibold uppercase tracking-[0.08em] text-text-mute">
-        {label}
-      </div>
-      <div className="mb-[18px] overflow-hidden rounded-[14px] border border-border bg-surface">{children}</div>
-    </>
+    <section className="mb-6">
+      <h2 className="eyebrow mb-1">{label}</h2>
+      {children}
+    </section>
   )
 }
 
 function Row({
+  icon,
   label,
   hint,
   value,
   danger,
   onClick,
-  chevron = true,
 }: {
+  icon: IconName
   label: string
   hint?: string
   value?: ReactNode
   danger?: boolean
   onClick?: () => void
-  chevron?: boolean
 }) {
   const Tag = onClick ? 'button' : 'div'
   return (
-    <Tag
-      onClick={onClick}
-      className="flex w-full items-center justify-between border-b border-border-soft px-4 py-3.5 text-left text-sm last:border-b-0"
-    >
-      <div className={`font-medium ${danger ? 'text-red' : ''}`}>
+    <Tag onClick={onClick} className="flex w-full items-center gap-3 border-b border-border-soft py-3 text-left text-sm">
+      <IconTile name={icon} />
+      <div className={`min-w-0 flex-1 truncate font-semibold ${danger ? 'text-red' : ''}`}>
         {label}
-        {hint && <small className="mt-0.5 block text-[11px] font-normal text-text-mute">{hint}</small>}
+        {hint && <small className="mt-0.5 block truncate text-xs font-normal text-text-mute">{hint}</small>}
       </div>
-      <div className="flex items-center gap-1.5 text-[13px] text-text-dim">
-        {value}
-        {onClick && chevron && <Chev />}
-      </div>
+      {value && <span className={`text-[13px] ${onClick ? 'font-medium text-pink' : 'text-text-dim'}`}>{value}</span>}
+      {onClick && (
+        <span className="text-text-mute">
+          <Icon name="chevron" size={16} />
+        </span>
+      )}
     </Tag>
   )
 }
@@ -133,52 +126,60 @@ export function Settings() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="screen-pad pb-5 pt-3.5">
-        <h1 className="font-headline text-[26px] font-bold tracking-tight">Settings</h1>
+      <div className="screen-pad pb-3">
+        <h1 className="flex min-h-12 items-center font-headline text-[22px] font-bold tracking-tight">Profile</h1>
       </div>
       <div className="min-h-0 flex-1 overflow-auto px-[22px]">
         <Group label="Account">
-          <div className="flex items-center gap-3 border-b border-border-soft p-4">
-            <div className="flex h-[42px] w-[42px] items-center justify-center rounded-[12px] bg-pink-grad font-headline text-base font-bold">
-              {(session.email ?? '?')[0].toUpperCase()}
-            </div>
-            <div>
-              <div className="font-headline text-sm font-semibold">{session.email}</div>
-              <div className="mt-0.5 text-[11px] text-text-mute">Signed in</div>
-            </div>
-          </div>
-          <Row label="Sign out" danger onClick={() => setDialog({ kind: 'signout' })} />
-        </Group>
-
-        <Group label="Preferences">
+          <Row icon="profile" label={session.email ?? 'Your account'} hint="Signed in" />
           <Row
+            icon="units"
             label="Units"
             value={settings.units === 'kj' ? 'kJ' : 'kcal'}
             onClick={() => update.mutate({ units: settings.units === 'kcal' ? 'kj' : 'kcal' })}
           />
-          <Row
-            label="Scans today"
-            chevron={false}
-            value={`${usage.data ?? 0} of ${DAILY_SCAN_LIMIT} scans used today`}
-          />
         </Group>
 
+        <div className="mb-3 rounded-card bg-tint p-4">
+          <h2 className="font-headline text-[15px] font-semibold">Scans today</h2>
+          <p className="mt-1.5 text-[13px] text-text-dim">
+            {usage.data ?? 0} of {DAILY_SCAN_LIMIT} scans used today
+          </p>
+        </div>
+
+        <button
+          className="mb-6 block w-full rounded-card bg-ink p-4 text-left text-white disabled:opacity-60"
+          disabled={busy}
+          onClick={() => void doExport()}
+        >
+          <span className="flex items-center gap-2 font-headline text-[15px] font-semibold">
+            <Icon name="download" size={18} />
+            Export all data
+          </span>
+          <span className="mt-1.5 block text-[13px] text-white/75">Download as JSON</span>
+        </button>
+
         <Group label="Data">
-          <Row label="Export all data" hint="Download as JSON" onClick={() => void doExport()} />
-          <Row label="Import from backup" onClick={() => fileRef.current?.click()} />
-          <Row label="Wipe all data" danger onClick={() => setDialog({ kind: 'wipe1' })} />
+          <Row icon="upload" label="Import from backup" onClick={() => fileRef.current?.click()} />
+          <Row icon="trash" label="Wipe all data" danger onClick={() => setDialog({ kind: 'wipe1' })} />
         </Group>
 
         <Group label="About">
           <Row
+            icon="replay"
             label="Re-run onboarding"
             onClick={() => {
               resetOnboarding()
               navigate('/onboarding')
             }}
           />
-          <Row label="Version" chevron={false} value="1.0.0 · gemini-flash" />
+          <Row icon="info" label="Version" value="1.0.0 · gemini-flash" />
         </Group>
+
+        <button className="btn btn-tint w-full" onClick={() => setDialog({ kind: 'signout' })}>
+          <Icon name="signout" size={18} />
+          Sign out
+        </button>
 
         <p className="px-5 pb-5 pt-4 text-center text-[11px] text-text-mute">
           Calorie numbers are AI estimates, not medical advice.

@@ -54,7 +54,7 @@ export function InlineEdit({
     'aria-label': ariaLabel,
     onChange: (e: { target: { value: string } }) => setDraft(e.target.value),
     onBlur: finish,
-    className: `w-full rounded-field border border-pink bg-surface px-3 py-2 text-text outline-none ${inputClassName}`,
+    className: `w-full rounded-field border border-pink bg-surface px-3 py-2 text-base text-text outline-none ${inputClassName}`,
   }
 
   return multiline ? (

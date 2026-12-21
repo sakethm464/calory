@@ -11,12 +11,12 @@ export function ConfidenceStars({ confidence, model }: { confidence: number | nu
     <div className="mt-1.5 flex items-center gap-2" aria-label={`${stars} of 5 stars confidence`}>
       <div className="flex gap-0.5">
         {[1, 2, 3, 4, 5].map((i) => (
-          <svg key={i} viewBox="0 0 24 24" className="h-3 w-3" fill={i <= stars ? '#FBBF24' : 'rgba(255,255,255,0.15)'}>
+          <svg key={i} viewBox="0 0 24 24" className="h-3 w-3" fill={i <= stars ? 'var(--color-star)' : 'rgba(33,32,42,0.16)'}>
             <path d={STAR} />
           </svg>
         ))}
       </div>
-      <span className="text-[11px] font-medium text-text-mute">
+      <span className="text-[11px] font-medium text-text-dim">
         {confidenceLabel(stars)} confidence{model ? ` · ${model}` : ''}
       </span>
     </div>

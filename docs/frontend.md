@@ -21,14 +21,18 @@ Out of scope here: data persistence, auth logic, AI calls — all in `backend.md
 | --- | --- | --- |
 | Install gate | Shown to anyone not running Calory as an installed PWA | Platform-specific install instructions, QR code on desktop, "Open in Safari/Chrome" notice in in-app browsers |
 | Onboarding | 3 cards explaining the app; optional sign-in on card 3 | Card carousel, Skip, Get started, Sign in |
-| Photo | Capture a meal photo | Live camera view, framing overlay, capture button, gallery fallback, tab bar |
+| Photo | Capture a meal photo | Square live viewfinder (the crop), capture button, Upload, Enter manually, close |
 | Analyzing | Hold during AI inference | Thumbnail of just-taken photo, spinner, Cancel |
-| Result | Show estimate + let user confirm | Photo thumb, calorie number, confidence chip (1–5 stars), label (editable), macros row (protein / carbs / fat), ingredient chips, notes, Save, Discard |
+| Result | Show estimate + let user confirm | Photo thumb, calorie number, confidence chip (1–5 stars), label (editable), macros row (protein / carbs / fat), ingredient rows, notes, Save, Discard |
 | History | Browse + search past meals | Search bar, filter chips, virtualized list (label + calories + date only, no thumbnail), empty state |
 | Detail | Read-only view of one saved meal | Photo (if any), calorie value, label, macros row, ingredients, notes, created_at, Edit, Delete |
 | Settings | Account + data controls | Sign in/out, units, photo retention, export/import, wipe, about |
 
-Bottom tab bar on Photo, History, Settings. Analyzing, Result, Detail are modal pushes. Install gate is a full-screen takeover with no navigation.
+Bottom tab bar (History, Add, Profile) on History and Settings; Settings is titled "Profile". Photo is a full-screen dark camera with a close button to History. Analyzing, Result, Detail are modal pushes. Install gate is a full-screen takeover with no navigation.
+
+## Visual style
+
+Light surface, one strong pink (`--color-pink`), pale-pink panels (`--color-tint`), near-black cards (`--color-ink`), Inter. Tokens live in `src/index.css`; shared pieces (icons, top bar, segmented control) in `src/components/ui.tsx`. The files in `design/` show the earlier dark theme.
 
 ## Install gate
 
@@ -106,7 +110,7 @@ If the event never fires (user already dismissed, or browser doesn't support it)
 
 Runs entirely on-device before any network call.
 
-- **Capture**: `getUserMedia({ video: { facingMode: 'environment' }})` → live camera view with a square framing overlay (80% of viewport width) → capture button draws current frame to a `<canvas>`.
+- **Capture**: `getUserMedia({ video: { facingMode: 'environment' }})` → live camera view with a square viewfinder; the whole square is the crop → capture button draws current frame to a `<canvas>`.
 - **Fallback**: `<input type="file" accept="image/*" capture="environment">` when live camera fails.
 - **Preprocess** (in order):
   1. Crop to framing rect

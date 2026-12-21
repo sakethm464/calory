@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { sanityFlags } from '../../functions/shared/scanSchema'
 import { ConfidenceStars } from '../components/ConfidenceStars'
-import { IngredientChips } from '../components/IngredientEditor'
+import { IngredientList } from '../components/IngredientEditor'
+import { TopBar } from '../components/ui'
 import { InlineEdit } from '../components/InlineEdit'
 import { parseAmount } from '../lib/parse'
 import { MacrosRow } from '../components/MacrosRow'
@@ -21,6 +22,12 @@ export function Result() {
   const saveMeal = useSaveMeal()
   const [flagsAcknowledged, setFlagsAcknowledged] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [savedId, setSavedId] = useState<string | null>(null)
+
+  // Clear the draft only once savedId has rendered; clearing it first hits the no-draft redirect below.
+  useEffect(() => {
+    if (savedId) reset()
+  }, [savedId, reset])
 
   // After a reload the in-memory blob is gone; the uploaded photo is shown via a signed URL.
   const resumedThumb = useQuery({
@@ -29,6 +36,7 @@ export function Result() {
     enabled: !thumbUrl && !!photoPath && !!draft,
   })
 
+  if (savedId) return <Navigate to={`/history/${savedId}`} replace />
   if (!draft) return <Navigate to="/photo" replace />
   const shownThumb = thumbUrl ?? resumedThumb.data ?? null
 
@@ -66,57 +74,57 @@ export function Result() {
     }
     // Photo never made it to storage: meal is saved; Detail offers "Retry upload" while the blob lives.
     setPendingUpload(blob && !path ? { mealId: draft.mealId, blob } : null)
-    const id = draft.mealId
-    reset()
-    navigate(`/history/${id}`, { replace: true })
+    setSavedId(draft.mealId)
   }
 
   return (
-    <div className="mx-auto flex h-dvh max-w-md flex-col px-[22px] pt-[max(env(safe-area-inset-top),16px)]">
-      <div className="flex items-center justify-between pb-4 pt-3">
-        <button className="font-headline text-sm font-medium text-text-dim" onClick={onDiscard}>
-          Discard
-        </button>
-        <span className="font-headline text-base font-bold">New meal</span>
-        <button
-          className="font-headline text-sm font-medium text-pink disabled:opacity-40"
-          disabled={!canSave}
-          onClick={() => void save()}
-        >
-          {saveMeal.isPending ? 'Saving…' : 'Save'}
-        </button>
-      </div>
+    <div className="screen-pad mx-auto flex h-dvh max-w-md flex-col">
+      <TopBar
+        title={draft.source === 'manual' ? 'Add meal' : 'Review meal'}
+        right={
+          <button className="min-h-11 text-text-dim" onClick={onDiscard}>
+            Discard
+          </button>
+        }
+      />
 
-      <div className="min-h-0 flex-1 overflow-auto pb-8">
-        <div className="mb-[18px] flex items-center gap-3.5">
-          <div className="h-[76px] w-[76px] shrink-0 overflow-hidden rounded-2xl bg-surface-2">
-            {shownThumb && <img src={shownThumb} alt="" className="h-full w-full object-cover" />}
-          </div>
-          <div>
-            <InlineEdit
-              ariaLabel="Calories"
-              value={draft.calories === null ? '' : String(toDisplayEnergy(draft.calories, settings.units))}
-              inputMode="numeric"
-              placeholder={unitLabel(settings.units)}
-              inputClassName="w-32 text-2xl"
-              onCommit={(t) => {
-                const n = parseAmount(t, 0)
-                if (n !== undefined) patchDraft({ calories: n === null ? null : fromDisplayEnergy(n, settings.units) })
-              }}
-            >
-              <span className="text-calorie-grad flex items-baseline gap-1.5 font-headline text-[40px] font-extrabold leading-none tracking-[-0.03em]">
-                {draft.calories === null ? '—' : toDisplayEnergy(draft.calories, settings.units)}
-                <span className="text-sm font-medium text-text-dim [-webkit-text-fill-color:var(--color-text-dim)]">
-                  {unitLabel(settings.units)}
-                </span>
+      <div className="-mx-[22px] min-h-0 flex-1 overflow-auto px-[22px] pb-6 pt-3">
+        {shownThumb && (
+          <div className="relative mb-2.5 h-40 overflow-hidden rounded-card bg-tint">
+            <img src={shownThumb} alt="Your meal" className="h-full w-full object-cover" />
+            {draft.source === 'photo' && (
+              <span className="eyebrow absolute left-2.5 top-2.5 rounded-full bg-surface px-2.5 py-1">
+                Photo estimate
               </span>
-            </InlineEdit>
-            <ConfidenceStars confidence={draft.confidence} />
+            )}
           </div>
+        )}
+
+        <div className="mb-4 rounded-card bg-tint p-4">
+          <InlineEdit
+            ariaLabel="Calories"
+            value={draft.calories === null ? '' : String(toDisplayEnergy(draft.calories, settings.units))}
+            inputMode="numeric"
+            placeholder={unitLabel(settings.units)}
+            className="block w-full"
+            inputClassName="!text-2xl"
+            onCommit={(t) => {
+              const n = parseAmount(t, 0)
+              if (n !== undefined) patchDraft({ calories: n === null ? null : fromDisplayEnergy(n, settings.units) })
+            }}
+          >
+            <span className="flex items-baseline justify-between">
+              <span className="font-headline text-[34px] font-bold leading-none tracking-tight">
+                {draft.calories === null ? '—' : toDisplayEnergy(draft.calories, settings.units)}
+              </span>
+              <span className="text-[13px] text-pink">{unitLabel(settings.units)}</span>
+            </span>
+          </InlineEdit>
+          <ConfidenceStars confidence={draft.confidence} />
         </div>
 
         {flags.length > 0 && (
-          <div role="alert" className="mb-4 rounded-xl border border-warm/30 bg-warm/10 p-3 text-xs text-warm">
+          <div role="alert" className="mb-4 rounded-field bg-cream p-3.5 text-xs text-warm">
             <p className="mb-1 font-semibold">These numbers look unusual — please double-check.</p>
             <ul className="list-disc pl-4">
               {flags.map((f) => (
@@ -132,7 +140,7 @@ export function Result() {
         )}
 
         <div className="mb-4">
-          <span className="field-label">Meal</span>
+          <span className="section-title">Meal</span>
           <InlineEdit
             ariaLabel="Meal name"
             value={draft.label}
@@ -147,12 +155,16 @@ export function Result() {
         <MacrosRow macros={draft.macros} onChange={(macros) => patchDraft({ macros })} />
 
         <div className="mb-4">
-          <span className="field-label">Ingredients</span>
-          <IngredientChips ingredients={draft.ingredients} onChange={(ingredients) => patchDraft({ ingredients })} />
+          <span className="section-title">Ingredients</span>
+          <IngredientList
+            ingredients={draft.ingredients}
+            onChange={(ingredients) => patchDraft({ ingredients })}
+            energy={(k) => `${toDisplayEnergy(k, settings.units)} ${unitLabel(settings.units)}`}
+          />
         </div>
 
         <div className="mb-4">
-          <span className="field-label">Notes</span>
+          <span className="section-title">Notes</span>
           <InlineEdit
             ariaLabel="Notes"
             value={draft.notes}
@@ -171,6 +183,13 @@ export function Result() {
           </p>
         )}
       </div>
+      <button
+        className="btn btn-primary mb-[max(env(safe-area-inset-bottom),20px)] mt-2 w-full shrink-0"
+        disabled={!canSave}
+        onClick={() => void save()}
+      >
+        {saveMeal.isPending ? 'Saving…' : 'Save meal'}
+      </button>
     </div>
   )
 }

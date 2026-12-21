@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Icon, TopBar } from '../components/ui'
 import { useSession } from '../hooks/data'
 import { guideCropInVideo, preprocess, preprocessFile } from '../lib/image/preprocess'
 import { DRAFT_MAX_AGE_MS, useScanStore } from '../stores/scanStore'
 
 type CamState = 'starting' | 'live' | 'denied'
-
-const iconProps = { fill: 'none', stroke: 'currentColor', strokeWidth: 2 } as const
 
 export function Photo() {
   const navigate = useNavigate()
@@ -126,31 +125,34 @@ export function Photo() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-[#0a0410] pt-[max(env(safe-area-inset-top),8px)]">
-      <div className="flex items-center justify-between px-5 py-3 font-headline font-semibold">
-        {torchOn !== null ? (
+    <div className="flex min-h-0 flex-1 flex-col overflow-auto bg-ink px-[22px] pb-[max(env(safe-area-inset-bottom),20px)] pt-[max(env(safe-area-inset-top),8px)] text-white">
+      <TopBar
+        title="Add meal"
+        left={
           <button
-            aria-label={torchOn ? 'Turn flash off' : 'Turn flash on'}
-            onClick={toggleTorch}
-            className={`flex h-9 w-9 items-center justify-center rounded-full ${torchOn ? 'bg-warm text-bg' : 'bg-white/10'}`}
+            aria-label="Close camera"
+            className="-ml-3 flex h-11 w-11 items-center justify-center"
+            onClick={() => navigate('/history')}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" {...iconProps}>
-              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
-            </svg>
+            <Icon name="close" />
           </button>
-        ) : (
-          <span className="h-9 w-9" />
-        )}
-        <div className="text-sm">Capture</div>
-        <span className="h-9 w-9" />
-      </div>
+        }
+        right={
+          torchOn !== null && (
+            <button aria-pressed={torchOn} className="min-h-11" onClick={toggleTorch}>
+              Flash {torchOn ? 'on' : 'off'}
+            </button>
+          )
+        }
+      />
 
-      <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-[linear-gradient(135deg,#2a0a1a_0%,#140420_60%,#0a0410_100%)]">
+      {/* The square viewfinder is the crop: what you see is what gets scanned. */}
+      <div className="relative mx-auto mt-3 flex aspect-square w-full max-w-[50dvh] shrink-0 items-center justify-center overflow-hidden rounded-[16px] bg-white/8">
         <video ref={videoRef} playsInline muted className="absolute inset-0 h-full w-full object-cover" />
 
         {cam === 'denied' ? (
           <div className="relative z-10 flex max-w-xs flex-col items-center gap-4 px-6 text-center">
-            <p className="text-sm text-text-dim">
+            <p className="text-sm text-white/80">
               Camera access is off. You can still take a photo with your phone's camera app, or pick one from your
               library.
             </p>
@@ -159,64 +161,57 @@ export function Photo() {
             </button>
           </div>
         ) : (
-          <>
-            <div className="absolute left-1/2 top-6 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/55 px-3.5 py-2 text-xs font-medium backdrop-blur-md">
-              Line up your plate inside the frame
+          <div ref={guideRef} className="absolute inset-0">
+            <Corner className="left-3 top-3 rounded-tl-lg border-b-0 border-r-0" />
+            <Corner className="right-3 top-3 rounded-tr-lg border-b-0 border-l-0" />
+            <Corner className="bottom-3 left-3 rounded-bl-lg border-r-0 border-t-0" />
+            <Corner className="bottom-3 right-3 rounded-br-lg border-l-0 border-t-0" />
+            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[10px] bg-ink/80 px-4 py-2 text-xs">
+              Fit the whole plate in the frame
             </div>
-            <div
-              ref={guideRef}
-              className="relative z-10 aspect-square w-[80%] max-w-[320px] rounded-[18px] border-2 border-dashed border-white/40"
-            >
-              <Corner className="-left-0.5 -top-0.5 rounded-tl-md border-b-0 border-r-0" />
-              <Corner className="-right-0.5 -top-0.5 rounded-tr-md border-b-0 border-l-0" />
-              <Corner className="-bottom-0.5 -left-0.5 rounded-bl-md border-r-0 border-t-0" />
-              <Corner className="-bottom-0.5 -right-0.5 rounded-br-md border-l-0 border-t-0" />
-            </div>
-          </>
+          </div>
         )}
       </div>
 
+      <p className="mt-3 text-xs text-white/70">A photo is a starting point. You're in control.</p>
+
       {draft && (
-        <div className="flex items-center justify-between gap-3 bg-warm/10 px-4 py-2.5 text-xs text-warm">
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-field bg-cream px-4 py-1 text-xs text-warm">
           <span className="truncate">Unsaved meal{draft.label ? `: ${draft.label}` : ''}</span>
           <span className="flex shrink-0 gap-3 font-semibold">
-            <button onClick={() => navigate('/result')}>Resume</button>
-            <button onClick={() => void discard()}>Discard</button>
+            <button className="min-h-10" onClick={() => navigate('/result')}>
+              Resume
+            </button>
+            <button className="min-h-10" onClick={() => void discard()}>
+              Discard
+            </button>
           </span>
         </div>
       )}
 
-      {error && <p className="bg-red/10 px-4 py-2 text-center text-xs text-red">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-3 rounded-field bg-tint px-4 py-2 text-center text-xs text-red">
+          {error}
+        </p>
+      )}
 
-      <div className="flex items-center justify-around py-5">
-        <button
-          aria-label="Choose from library"
-          className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10"
-          onClick={() => galleryRef.current?.click()}
-          disabled={busy}
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" {...iconProps}>
-            <rect x="3" y="3" width="18" height="18" rx="2" />
-            <circle cx="8.5" cy="8.5" r="1.5" />
-            <path d="M21 15l-5-5L5 21" />
-          </svg>
-        </button>
+      <div className="flex min-h-28 flex-1 items-center justify-center py-4">
         <button
           aria-label="Capture meal"
           onClick={capture}
           disabled={busy || cam !== 'live'}
-          className="flex h-[68px] w-[68px] rounded-full bg-white p-1 shadow-[0_0_0_4px_rgba(255,255,255,0.15)] disabled:opacity-50"
+          className="flex h-[72px] w-[72px] rounded-full border-[3px] border-white p-1 disabled:opacity-50"
         >
-          <span className="flex-1 rounded-full bg-pink-grad" />
+          <span className="flex-1 rounded-full bg-white" />
         </button>
-        <button
-          aria-label="Enter meal manually"
-          className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10"
-          onClick={manual}
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" {...iconProps}>
-            <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" />
-          </svg>
+      </div>
+
+      <div className="grid shrink-0 grid-cols-2 gap-2.5">
+        <button className="btn btn-outline" onClick={() => galleryRef.current?.click()} disabled={busy}>
+          Upload
+        </button>
+        <button className="btn btn-tint" onClick={manual}>
+          Enter manually
         </button>
       </div>
 
@@ -235,5 +230,5 @@ export function Photo() {
 }
 
 function Corner({ className }: { className: string }) {
-  return <span className={`absolute h-[22px] w-[22px] border-[3px] border-pink ${className}`} />
+  return <span className={`absolute h-6 w-6 border-[3px] border-white ${className}`} />
 }

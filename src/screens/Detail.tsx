@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ConfidenceStars } from '../components/ConfidenceStars'
 import { IngredientList } from '../components/IngredientEditor'
+import { BackButton, TopBar } from '../components/ui'
 import { InlineEdit } from '../components/InlineEdit'
 import { parseAmount } from '../lib/parse'
 import { MacrosRow } from '../components/MacrosRow'
@@ -44,25 +45,15 @@ export function Detail() {
   const needsRetry = pending?.mealId === m.id && !m.photo_path
 
   return (
-    <div className="mx-auto flex h-dvh max-w-md flex-col px-[22px] pt-[max(env(safe-area-inset-top),16px)]">
-      <div className="flex items-center justify-between pb-2.5 pt-3.5">
-        <button
-          aria-label="Back"
-          onClick={() => navigate(-1)}
-          className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-surface"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
-        </button>
-      </div>
+    <div className="screen-pad mx-auto flex h-dvh max-w-md flex-col">
+      <TopBar title="Meal" left={<BackButton onClick={() => navigate(-1)} />} />
 
-      <div className="min-h-0 flex-1 overflow-auto pb-6">
+      <div className="-mx-[22px] min-h-0 flex-1 overflow-auto px-[22px] pb-6 pt-3">
         {photo.data && (
-          <img src={photo.data} alt={m.label} className="mb-5 mt-1 aspect-square w-full rounded-[20px] object-cover" />
+          <img src={photo.data} alt={m.label} className="mb-4 aspect-square w-full rounded-card bg-tint object-cover" />
         )}
         {needsRetry && pending && (
-          <div role="alert" className="mb-5 rounded-[14px] border border-warm/30 bg-warm/10 p-3 text-center text-xs text-warm">
+          <div role="alert" className="mb-5 rounded-field bg-cream p-3 text-center text-xs text-warm">
             <p className="mb-2">The photo didn't upload.</p>
             <button
               className="btn btn-outline !py-2 !text-xs"
@@ -89,28 +80,31 @@ export function Detail() {
           {longWhen(m.created_at)} · from {m.source}
         </p>
 
-        <InlineEdit
-          ariaLabel="Calories"
-          value={String(toDisplayEnergy(m.calories, units))}
-          inputMode="numeric"
-          inputClassName="w-36 text-3xl"
-          onCommit={(t) => {
-            const n = parseAmount(t, 0)
-            if (n !== undefined && n !== null) update.mutate({ calories: fromDisplayEnergy(n, units) })
-          }}
-        >
-          <span className="text-calorie-grad flex items-baseline gap-1.5 font-headline text-[44px] font-extrabold leading-none tracking-[-0.03em]">
-            {toDisplayEnergy(m.calories, units)}
-            <span className="text-[15px] font-medium text-text-dim [-webkit-text-fill-color:var(--color-text-dim)]">
-              {unitLabel(units)}
+        <div className="rounded-card bg-tint p-4">
+          <InlineEdit
+            ariaLabel="Calories"
+            value={String(toDisplayEnergy(m.calories, units))}
+            inputMode="numeric"
+            className="block w-full"
+            inputClassName="!text-3xl"
+            onCommit={(t) => {
+              const n = parseAmount(t, 0)
+              if (n !== undefined && n !== null) update.mutate({ calories: fromDisplayEnergy(n, units) })
+            }}
+          >
+            <span className="flex items-baseline justify-between">
+              <span className="font-headline text-[40px] font-bold leading-none tracking-tight text-pink">
+                {toDisplayEnergy(m.calories, units)}
+              </span>
+              <span className="text-[13px] text-text-dim">{unitLabel(units)}</span>
             </span>
-          </span>
-        </InlineEdit>
-        <ConfidenceStars confidence={m.confidence} model={m.model} />
+          </InlineEdit>
+          <ConfidenceStars confidence={m.confidence} model={m.model} />
+        </div>
 
         <MacrosRow macros={m.macros} onChange={(macros) => update.mutate({ macros })} />
 
-        <h2 className="mb-2.5 mt-5 font-headline text-xs font-semibold uppercase tracking-[0.08em] text-text-mute">
+        <h2 className="section-title mt-5">
           Ingredients
         </h2>
         <IngredientList
@@ -119,7 +113,7 @@ export function Detail() {
           energy={(k) => `${toDisplayEnergy(k, units)} ${unitLabel(units)}`}
         />
 
-        <h2 className="mb-2.5 mt-5 font-headline text-xs font-semibold uppercase tracking-[0.08em] text-text-mute">
+        <h2 className="section-title mt-5">
           Notes
         </h2>
         <InlineEdit

@@ -1,6 +1,7 @@
 import { defaultRangeExtractor, useVirtualizer, type Range } from '@tanstack/react-virtual'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Icon, IconTile, Segmented } from '../components/ui'
 import { useMeals, useSettings } from '../hooks/data'
 import { dayHeader, dayKey, timeOfDay } from '../lib/dates'
 import type { MealFilters } from '../lib/queryKeys'
@@ -13,8 +14,8 @@ type Item = { type: 'header'; key: string; label: string } | { type: 'meal'; mea
 const RANGES: { id: MealFilters['range']; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'today', label: 'Today' },
-  { id: 'week', label: 'This week' },
-  { id: 'month', label: 'This month' },
+  { id: 'week', label: 'Week' },
+  { id: 'month', label: 'Month' },
 ]
 
 function useDebounced<T>(value: T, ms: number): T {
@@ -68,7 +69,7 @@ export function History() {
   const virtualizer = useVirtualizer({
     count: items.length,
     getScrollElement: () => scrollRef.current,
-    estimateSize: (i) => (items[i]?.type === 'header' ? 38 : 64),
+    estimateSize: (i) => (items[i]?.type === 'header' ? 42 : 65),
     overscan: 8,
     rangeExtractor,
   })
@@ -83,30 +84,23 @@ export function History() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="screen-pad pb-3 pt-3.5">
-        <h1 className="mb-3.5 font-headline text-[26px] font-bold tracking-tight">History</h1>
-        <label className="flex items-center gap-2.5 rounded-[12px] border border-border bg-surface px-3.5 py-2.5 text-sm text-text-mute">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="11" cy="11" r="8" />
-            <path d="M21 21l-4.35-4.35" />
-          </svg>
+      <div className="screen-pad pb-3">
+        <h1 className="mb-4 flex min-h-12 items-center font-headline text-[22px] font-bold tracking-tight">History</h1>
+        <Segmented label="Date range" options={RANGES} value={f.range} onChange={(range) => f.set({ range })} />
+        <label className="mt-3 flex items-center gap-2.5 rounded-field border border-border bg-surface px-3.5 py-2.5 text-text-dim focus-within:border-pink">
+          <Icon name="search" size={18} />
           <input
             type="search"
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Search meals"
             aria-label="Search meals"
-            className="w-full bg-transparent text-text outline-none placeholder:text-text-mute"
+            className="w-full bg-transparent text-base text-text outline-none placeholder:text-text-mute"
           />
         </label>
       </div>
 
-      <div className="flex gap-1.5 overflow-x-auto px-[22px] pb-3.5">
-        {RANGES.map((r) => (
-          <Chip key={r.id} active={f.range === r.id} onClick={() => f.set({ range: r.id })}>
-            {r.label}
-          </Chip>
-        ))}
+      <div className="flex gap-2 px-[22px] pb-3">
         <Chip active={f.kcalMax === 500} onClick={() => f.set({ kcalMax: f.kcalMax === 500 ? null : 500 })}>
           {'< 500 kcal'}
         </Chip>
@@ -116,9 +110,9 @@ export function History() {
       </div>
 
       {panel && (
-        <div className="mx-[22px] mb-3 space-y-3 rounded-[14px] border border-border bg-surface p-4 text-sm">
+        <div className="mx-[22px] mb-3 space-y-3 rounded-card bg-tint p-4 text-sm">
           <label className="block">
-            <span className="field-label">
+            <span className="section-title">
               Max calories: {f.kcalMax === null ? 'any' : `${toDisplayEnergy(f.kcalMax, settings.units)} ${unitLabel(settings.units)}`}
             </span>
             <input
@@ -132,7 +126,7 @@ export function History() {
             />
           </label>
           <div>
-            <span className="field-label">Source</span>
+            <span className="section-title">Source</span>
             <div className="flex gap-1.5">
               {(['all', 'photo', 'manual'] as const).map((s) => (
                 <Chip key={s} active={f.source === s} onClick={() => f.set({ source: s })}>
@@ -155,7 +149,8 @@ export function History() {
             </button>
           </div>
         ) : items.length === 0 ? (
-          <div className="py-16 text-center">
+          <div className="flex flex-col items-center py-14 text-center">
+            <IconTile name="meal" className="mb-5 h-16 w-16" />
             <p className="mb-1 font-headline text-lg font-semibold">{filtered ? 'No matches' : 'No meals yet'}</p>
             <p className="mb-5 text-sm text-text-mute">
               {filtered ? 'Try a different search or clear the filters.' : 'Snap your first plate to start your history.'}
@@ -194,24 +189,28 @@ export function History() {
                   }
                 >
                   {item.type === 'header' ? (
-                    <div className="bg-bg pb-2 pt-3.5 font-headline text-[11px] font-semibold uppercase tracking-[0.1em] text-text-mute">
+                    <div className="bg-bg pb-1.5 pt-4 font-headline text-sm font-semibold">
                       {item.label}
                     </div>
                   ) : (
                     <button
                       onClick={() => navigate(`/history/${item.meal.id}`)}
-                      className="flex w-full items-center justify-between border-b border-border-soft py-3.5 text-left"
+                      className="flex w-full items-center gap-3 border-b border-border-soft py-3 text-left"
                     >
-                      <div className="min-w-0 pr-3">
+                      <IconTile name="meal" />
+                      <div className="min-w-0 flex-1">
                         <div className="truncate font-headline text-sm font-semibold">{item.meal.label}</div>
-                        <div className="text-[11px] text-text-mute">
+                        <div className="mt-0.5 text-xs text-text-mute">
                           {timeOfDay(item.meal.created_at)} · {item.meal.source}
                         </div>
                       </div>
-                      <div className="shrink-0 font-headline text-base font-bold text-warm">
+                      <div className="shrink-0 font-headline text-sm font-semibold">
                         {toDisplayEnergy(item.meal.calories, settings.units)}
-                        <span className="ml-0.5 text-[10px] font-medium text-text-mute">{unitLabel(settings.units)}</span>
+                        <span className="ml-0.5 text-[11px] font-normal text-text-mute">{unitLabel(settings.units)}</span>
                       </div>
+                      <span className="text-text-mute">
+                        <Icon name="chevron" size={16} />
+                      </span>
                     </button>
                   )}
                 </div>
@@ -229,8 +228,9 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
   return (
     <button
       onClick={onClick}
-      className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-[7px] font-headline text-xs font-semibold ${
-        active ? 'border-transparent bg-pink text-white' : 'border-border bg-surface text-text-dim'
+      aria-pressed={active}
+      className={`min-h-9 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-xs font-medium ${
+        active ? 'border-pink bg-pink text-white' : 'border-border bg-surface text-text'
       }`}
     >
       {children}
