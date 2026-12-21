@@ -90,15 +90,11 @@ export function InstallGate() {
       <div className="items-center gap-20 lg:grid lg:grid-cols-[1fr_300px]">
         <div>
           <Brand className="flex min-h-12 items-center justify-center text-lg lg:justify-start lg:text-2xl" />
-          <div className="eyebrow mt-6">Made for your everyday</div>
-          <h1 className="mt-2 font-headline text-[32px] font-bold leading-[1.15] tracking-tight lg:text-5xl">
-            Calory lives
-            <br />
-            on your phone
+          <h1 className="mt-6 font-headline text-[min(6.7vw,28px)] font-bold leading-[1.15] tracking-tight whitespace-nowrap lg:text-[44px]">
+            <span className="text-pink">Cal</span>ory lives on your phone
           </h1>
           <p className="mb-6 mt-3 max-w-[480px] text-sm leading-relaxed text-text-dim lg:text-base">
-            Snap a meal, get calories in seconds. Calory is a Progressive Web App — no app store, no download, no
-            tracking. Install it once and it launches like any other app.
+            Snap a meal, get calories in seconds.
           </p>
 
           {tab === 'android' && canPrompt && (
